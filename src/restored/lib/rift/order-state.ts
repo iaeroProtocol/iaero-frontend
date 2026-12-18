@@ -57,6 +57,7 @@ export const windowCloseChange = (o: StoredOrder, now: number): Partial<StoredOr
 
 /** Whether the order may still be paid: waiting for a deposit, inside its pay window, and before the deadline. */
 export function payWindowOpen(o: StoredOrder, kind: SourceKind, now: number): boolean {
+  if (o.importedRecoveryOnly) return false;
   if (o.status !== 'awaiting_deposit' || o.windowClosedAt !== undefined) return false;
   // A creation time from the future (made while the clock ran ahead, since put back): the window's real start can't
   // be known, so it counts as closed, never as open for hours (a Bitcoin QR code at an old price).
@@ -366,7 +367,6 @@ export function btcNeedsLook(o: StoredOrder, now = Date.now()): boolean {
  *  arrive); 'missing': a payment seen is no longer visible, but may still confirm. Null for one whose payment is seen,
  *  or proven absent. */
 export function btcStillPayable(o: StoredOrder, now: number): 'open' | 'closed' | 'missing' | null {
-  if(o.importedRecoveryOnly)return 'closed';
   if (KIND_OF[o.sourceChain] !== 'bitcoin' || o.status !== 'awaiting_deposit') return null;
   if (o.btc?.txid && !o.btc.missing) return null;
   if (payWindowOpen(o, 'bitcoin', now)) return 'open';
@@ -446,7 +446,39 @@ const UINT_RE = /^\d+$/;
 const HASH_RE = /^0x[0-9a-fA-F]{64}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EVM_ADDRESS_RE = /^0x[0-9a-f]{40}$/i;
-const BTC_ADDRESS_RE = /^(bc1[023456789acdefghjklmnpqrstuvwxyz]{11,71}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/i;
+const BTC_LEGACY_RE = /^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$/;
+const BECH32_CHARS = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+const BECH32_GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+function bech32Polymod(values: number[]): number {
+  let chk = 1;
+  for (const v of values) {
+    const top = chk >>> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ v;
+    for (let i = 0; i < 5; i++) if ((top >>> i) & 1) chk ^= BECH32_GEN[i];
+  }
+  return chk >>> 0;
+}
+function isValidSegwit(address: string): boolean {
+  if (address !== address.toLowerCase() && address !== address.toUpperCase()) return false;
+  const s = address.toLowerCase(), sep = s.lastIndexOf('1');
+  if (sep !== 2 || sep + 7 > s.length || s.length > 90 || s.slice(0, sep) !== 'bc') return false;
+  const data: number[] = [];
+  for (const c of s.slice(sep + 1)) { const d = BECH32_CHARS.indexOf(c); if (d < 0) return false; data.push(d); }
+  const chk = bech32Polymod([3, 3, 0, 2, 3, ...data]), payload = data.slice(0, -6);
+  if (!payload.length) return false;
+  const version = payload[0];
+  if (version > 16 || chk !== (version === 0 ? 1 : 0x2bc830a3)) return false;
+  let acc = 0, bits = 0;
+  const prog: number[] = [];
+  for (const v of payload.slice(1)) { acc = (acc << 5) | v; bits += 5; while (bits >= 8) { bits -= 8; prog.push((acc >>> bits) & 255); } }
+  if (bits >= 5 || ((acc << (8 - bits)) & 255)) return false;
+  return version === 0 ? prog.length === 20 || prog.length === 32 : version === 1 && prog.length === 32;
+}
+function isSafeBtcAddress(address: string): boolean {
+  return /^bc1/i.test(address) ? isValidSegwit(address) : BTC_LEGACY_RE.test(address);
+}
+const FAIL_REASONS = new Set(['reverted', 'cancelled', 'pre_send', 'replaced', 'lost']);
+const OPTIONAL_BOOLEANS = ['importedRecoveryOnly', 'payUnknown', 'depositFailed', 'startEstimated', 'hiddenPending', 'notify'] as const;
 const HYPERCORE_DECIMALS: Record<string, number> = { hype: 8, usdc: 8, btc: 10, eth: 9 };
 
 /** Verify the saved amount against the exact base units the wallet would send, without floating point. */
@@ -492,7 +524,7 @@ export function sanitizeOrder(x: unknown): StoredOrder | null {
   if (!isStr(o.estimatedOut) || !DECIMAL_RE.test(o.estimatedOut)
     || !Number.isFinite(Number(o.estimatedOut)) || !(Number(o.estimatedOut) > 0)) return null;
   if (!Array.isArray(o.route) || o.route.some(r => !r || !isStr(r.venue) || !isStr(r.from) || !isStr(r.to))) return null;
-  if (!isStr(o.depositAddress) || !(o.sourceChain === 'bitcoin' ? BTC_ADDRESS_RE : EVM_ADDRESS_RE).test(o.depositAddress)
+  if (!isStr(o.depositAddress) || !(o.sourceChain === 'bitcoin' ? isSafeBtcAddress(o.depositAddress) : EVM_ADDRESS_RE.test(o.depositAddress))
     || !isStr(o.depositDeadline) || !Number.isFinite(Date.parse(o.depositDeadline))
     || !isStr(o.toAddress) || !EVM_ADDRESS_RE.test(o.toAddress)) return null;
   if (!STATUSES.includes(o.status as RiftOrderStatus)) return null;
@@ -501,7 +533,17 @@ export function sanitizeOrder(x: unknown): StoredOrder | null {
   for (const k of OPTIONAL_NUMBERS) if (clean[k] !== undefined && !isNum(clean[k])) delete clean[k];
   for (const k of OPTIONAL_UINTS) if (clean[k] !== undefined && !(isStr(clean[k]) && UINT_RE.test(clean[k] as string))) delete clean[k];
   for (const k of OPTIONAL_DECIMALS) if (clean[k] != null && !(isStr(clean[k]) && DECIMAL_RE.test(clean[k] as string))) delete clean[k];
+  for (const k of OPTIONAL_BOOLEANS) if (clean[k] !== undefined && typeof clean[k] !== 'boolean') delete clean[k];
   if (clean.depositTxHash !== undefined && !(isStr(clean.depositTxHash) && HASH_RE.test(clean.depositTxHash as string))) delete clean.depositTxHash;
+  if (clean.deliveryTxHash !== undefined && !(isStr(clean.deliveryTxHash) && HASH_RE.test(clean.deliveryTxHash as string))) delete clean.deliveryTxHash;
+  if (clean.refundAddress != null && !(isStr(clean.refundAddress) && (o.sourceChain === 'bitcoin' ? isSafeBtcAddress(clean.refundAddress as string) : EVM_ADDRESS_RE.test(clean.refundAddress as string)))) delete clean.refundAddress;
+  if (clean.rawStatus !== undefined && !(isStr(clean.rawStatus) && (clean.rawStatus as string).length <= 64)) delete clean.rawStatus;
+  if (clean.notifiedStatus !== undefined && !STATUSES.includes(clean.notifiedStatus as RiftOrderStatus)) delete clean.notifiedStatus;
+  if (clean.depositFailReason !== undefined && !(typeof clean.depositFailReason === 'string' && FAIL_REASONS.has(clean.depositFailReason))) delete clean.depositFailReason;
+  if (clean.statusLate !== undefined) {
+    if (!clean.statusLate || typeof clean.statusLate !== 'object' || Array.isArray(clean.statusLate)) delete clean.statusLate;
+    else clean.statusLate = Object.fromEntries(Object.entries(clean.statusLate as Record<string, unknown>).filter(([k, v]) => STATUSES.includes(k as RiftOrderStatus) && typeof v === 'boolean'));
+  }
   if (clean.payAttemptId !== undefined && !(isStr(clean.payAttemptId) && /^[0-9a-f-]{36}$/i.test(clean.payAttemptId as string))) delete clean.payAttemptId;
   if (clean.pastTxHashes !== undefined) {
     const list = Array.isArray(clean.pastTxHashes) ? (clean.pastTxHashes as unknown[]).filter(h => isStr(h) && HASH_RE.test(h)) : [];

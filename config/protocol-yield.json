@@ -12,10 +12,14 @@
     "aero-rewards-harvester/keeper/config/mainnet.json (Arbitrum intake/token metadata)",
     "sAERO/frontend-staging/artifacts/rpc-performance-20261028/ARBITRUM_PROBE.json (finalized gauge links and creation-state history origin)",
     "sAERO/frontend-staging/artifacts/rpc-performance-20261028/YIELD_MULTICALL_PROBE.json (current and historical runtimes)",
-    "sAERO/frontend-staging/artifacts/rpc-performance-20261028/ARBITRUM_USDT_PRICE_PROBE.json (same contract: on-chain USD₮0, feed USDT0)"
+    "sAERO/frontend-staging/artifacts/rpc-performance-20261028/ARBITRUM_USDT_PRICE_PROBE.json (same contract: on-chain USD\u20ae0, feed USDT0)",
+    "Optimism support: finalized read-only probe at position-creation timestamp; complete GaugesAllocated/Claim history from block 158516596; current harvester Optimism metadata",
+    "Base forwarder V2 from reviewed production harvester config: immutable NFT/harvester links, Safe vault and rewardRecipient verified at receipt block 56256938 and finalized block 56426077 (base-income-route-proof.json)",
+    "Ink support (16 Nov 2026): LeafVoter deployed on Ink, FACTORY_REGISTRY() 0xdd1705e23762F4D6e44D8C31BD8Ea80c54612239 and #1584's allocatedGauges (the seed gauges) read on rpc-gel.inkonchain.com at finalized block 61343765; history from Ink block 59133558 (2026-10-22T01:19:29Z, the position-creation time; tokenStates(1584) operator unset, lastAllocated 0); lastAllocated stays 0 to block 61312771 and the first GaugesAllocated is at block 61312772 (tx 0x60b12f66ede8f8dd5b1dc0cf7991a73442c57a489bbdeb29b950c6093ae193a4); vault, vault owner, tokens and DefiLlama ids from aero-rewards-harvester keeper/config/liq-v3-mainnet.json (Ink leaf, origin/master 4c80236); USDC 0x2D27...AEd is a FiatToken v2 (version 2, currency USD); Alchemy host from vote-planner scripts/with-paid-rpc.sh",
+    "Elysium support (1 Dec 2026): LeafVoter 0x382409fad8503FbCdbB27A4211551fa03e884078 deployed on Elysium (99901) at block 1944917 (2026-11-07T13:07:48Z), FACTORY_REGISTRY() 0xdd1705e23762F4D6e44D8C31BD8Ea80c54612239, Multicall3 0xcA11...CA11 deployed at block 1343 with matching runtimeHash 0xd5c15df6...70891; verified zero GaugesAllocated/ClaimFees/ClaimIncentives logs for #1584 from block 1944917 through finalized block 14751538 (2026-12-01T18:31:12Z) on elysium-mainnet.g.alchemy.com (1M-block eth_getLogs supported); AeroLeafRewardVault 0xC6bc...985B deployed at block 14402189 (Sourcify v2 exact_match) and set as #1584 operator at Base Safe nonce 308; native gas coin is HYPE (WHYPE 0xbA87...5E81, non-ETH nativeWrapped hub that never inherits Base WETH); token list and DefiLlama ids from audited aero-rewards-harvester d5740b5"
   ],
   "maxCheckpoints": 1000,
-  "maxProgramsPerManager": 20,
+  "maxProgramsPerManager": 1000,
   "maxLogChunksPerRun": 16,
   "chains": [
     {
@@ -41,7 +45,8 @@
         "0x1039CB48254a3150fC604d4B9ea08F66f4739D37",
         "0xe6E7d3c6379ad80de02f26ccc72605d0f70d5201",
         "0xC6bcDf0d212341B4d6fA6Dd94cEed6431E08985B",
-        "0x77f90d2dDB15Ffe28fa322aDA351d11da3B8bFe5"
+        "0x77f90d2dDB15Ffe28fa322aDA351d11da3B8bFe5",
+        "0x5ceEF9c4D123c0D0b52311403A30cE115d973884"
       ]
     },
     {
@@ -98,6 +103,58 @@
         "0xe6E7d3c6379ad80de02f26ccc72605d0f70d5201",
         "0xC6bcDf0d212341B4d6fA6Dd94cEed6431E08985B"
       ]
+    },
+    {
+      "key": "optimism",
+      "name": "OP Mainnet",
+      "chainId": 10,
+      "historyFromBlock": "158516596",
+      "seedGauges": [
+        "0x12e5947836a84125e4869cbb462d1b9a4627d249",
+        "0x9be126ecbf42abd2444c3bfbad1ac6ed78b37c05"
+      ],
+      "logChunkBlocks": 100000,
+      "usdc": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+      "explorer": "https://optimistic.etherscan.io",
+      "approvedRecipients": [
+        "0x1039CB48254a3150fC604d4B9ea08F66f4739D37",
+        "0xe6E7d3c6379ad80de02f26ccc72605d0f70d5201",
+        "0xC6bcDf0d212341B4d6fA6Dd94cEed6431E08985B"
+      ]
+    },
+    {
+      "key": "ink",
+      "name": "Ink",
+      "chainId": 57073,
+      "historyFromBlock": "59133558",
+      "seedGauges": [
+        "0x32132364cf59419fb50683d58B3A0d8456A0BB58",
+        "0xB26b4c3d774294770c7A5D137bc27f72a95b5DE6"
+      ],
+      "logChunkBlocks": 100000,
+      "usdc": "0x2D270e6886d130D724215A266106e6832161EAEd",
+      "explorer": "https://explorer.inkonchain.com",
+      "approvedRecipients": [
+        "0x1039CB48254a3150fC604d4B9ea08F66f4739D37",
+        "0xe6E7d3c6379ad80de02f26ccc72605d0f70d5201",
+        "0xC6bcDf0d212341B4d6fA6Dd94cEed6431E08985B"
+      ]
+    },
+    {
+      "key": "elysium",
+      "name": "Elysium",
+      "chainId": 99901,
+      "nativeSymbol": "HYPE",
+      "historyFromBlock": "1944917",
+      "seedGauges": [],
+      "logChunkBlocks": 1000000,
+      "usdc": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
+      "explorer": "https://elysium.kinetiq.xyz",
+      "approvedRecipients": [
+        "0x1039CB48254a3150fC604d4B9ea08F66f4739D37",
+        "0xe6E7d3C6379ad80De02F26CCC72605d0F70d5201",
+        "0xC6bcDf0d212341B4d6fA6Dd94cEed6431E08985B"
+      ]
     }
   ],
   "displayPriceAliases": [
@@ -149,11 +206,39 @@
       "decimals": 18,
       "baseToken": "0x4200000000000000000000000000000000000006",
       "source": "Native ETH on Arbitrum; display pricing only, no claim identity rewrite"
+    },
+    {
+      "chainId": 10,
+      "token": "0x4200000000000000000000000000000000000006",
+      "decimals": 18,
+      "baseToken": "0x4200000000000000000000000000000000000006",
+      "source": "Canonical ETH/WETH on OP Mainnet; display estimate only, no claim identity rewrite"
+    },
+    {
+      "chainId": 10,
+      "token": "0x0000000000000000000000000000000000000000",
+      "decimals": 18,
+      "baseToken": "0x4200000000000000000000000000000000000006",
+      "source": "Canonical ETH/WETH on OP Mainnet; display estimate only, no claim identity rewrite"
+    },
+    {
+      "chainId": 57073,
+      "token": "0x4200000000000000000000000000000000000006",
+      "decimals": 18,
+      "baseToken": "0x4200000000000000000000000000000000000006",
+      "source": "Canonical ETH/WETH on Ink; display estimate only, no claim identity rewrite"
+    },
+    {
+      "chainId": 57073,
+      "token": "0x0000000000000000000000000000000000000000",
+      "decimals": 18,
+      "baseToken": "0x4200000000000000000000000000000000000006",
+      "source": "Canonical ETH/WETH on Ink; display estimate only, no claim identity rewrite"
     }
   ],
   "pricing": {
     "endpoint": "https://coins.llama.fi",
-    "maxAgeSeconds": 1800,
+    "maxAgeSeconds": 2100,
     "maxFutureSeconds": 60,
     "minConfidence": 0.9,
     "usdcSource": {
@@ -325,7 +410,7 @@
         "chainId": 42161,
         "token": "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9",
         "decimals": 6,
-        "symbol": "USD₮0",
+        "symbol": "USD\u20ae0",
         "sources": [
           {
             "id": "arbitrum:0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9",
@@ -412,6 +497,518 @@
             "symbol": "ETH"
           }
         ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+        "decimals": 6,
+        "symbol": "USDC",
+        "sources": [
+          {
+            "id": "optimism:0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+            "symbol": "USDC"
+          },
+          {
+            "id": "coingecko:usd-coin",
+            "symbol": "USDC"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58",
+        "decimals": 6,
+        "symbol": "USDT",
+        "sources": [
+          {
+            "id": "optimism:0x94b008aA00579c1307B0EF2c499aD98a8ce58e58",
+            "symbol": "USDT"
+          },
+          {
+            "id": "coingecko:tether",
+            "symbol": "USDT"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x4200000000000000000000000000000000000042",
+        "decimals": 18,
+        "symbol": "OP",
+        "sources": [
+          {
+            "id": "optimism:0x4200000000000000000000000000000000000042",
+            "symbol": "OP"
+          },
+          {
+            "id": "coingecko:optimism",
+            "symbol": "OP"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x4200000000000000000000000000000000000006",
+        "decimals": 18,
+        "symbol": "WETH",
+        "sources": [
+          {
+            "id": "optimism:0x4200000000000000000000000000000000000006",
+            "symbol": "WETH"
+          },
+          {
+            "id": "ethereum:0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            "symbol": "WETH"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x3E29D3A9316dAB217754d13b28646B76607c5f04",
+        "decimals": 18,
+        "symbol": "alETH",
+        "sources": [
+          {
+            "id": "optimism:0x3E29D3A9316dAB217754d13b28646B76607c5f04",
+            "symbol": "alETH"
+          },
+          {
+            "id": "coingecko:alchemix-eth",
+            "symbol": "alETH"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x68f180fcCe6836688e9084f035309E29Bf0A2095",
+        "decimals": 8,
+        "symbol": "WBTC",
+        "sources": [
+          {
+            "id": "optimism:0x68f180fcCe6836688e9084f035309E29Bf0A2095",
+            "symbol": "WBTC"
+          },
+          {
+            "id": "ethereum:0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+            "symbol": "WBTC"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0xc55E93C62874D8100dBd2DfE307EDc1036ad5434",
+        "decimals": 18,
+        "symbol": "mooBIFI",
+        "sources": [
+          {
+            "id": "optimism:0xc55E93C62874D8100dBd2DfE307EDc1036ad5434",
+            "symbol": "mooBIFI"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x01bFF41798a0BcF287b996046Ca68b395DbC1071",
+        "decimals": 6,
+        "symbol": "USDT0",
+        "sources": [
+          {
+            "id": "optimism:0x01bFF41798a0BcF287b996046Ca68b395DbC1071",
+            "symbol": "USDT0"
+          },
+          {
+            "id": "coingecko:usdt0",
+            "symbol": "USDT0"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0xdC6fF44d5d932Cbd77B52E5612Ba0529DC6226F1",
+        "decimals": 18,
+        "symbol": "WLD",
+        "sources": [
+          {
+            "id": "optimism:0xdC6fF44d5d932Cbd77B52E5612Ba0529DC6226F1",
+            "symbol": "WLD"
+          },
+          {
+            "id": "coingecko:worldcoin-wld",
+            "symbol": "WLD"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x1F32b1c2345538c0c6f582fCB022739c4A194Ebb",
+        "decimals": 18,
+        "symbol": "wstETH",
+        "sources": [
+          {
+            "id": "optimism:0x1F32b1c2345538c0c6f582fCB022739c4A194Ebb",
+            "symbol": "wstETH"
+          },
+          {
+            "id": "ethereum:0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
+            "symbol": "wstETH"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0xDCB612005417Dc906fF72c87DF732e5a90D49e11",
+        "decimals": 6,
+        "symbol": "EURC",
+        "sources": [
+          {
+            "id": "optimism:0xDCB612005417Dc906fF72c87DF732e5a90D49e11",
+            "symbol": "EURC"
+          },
+          {
+            "id": "coingecko:euro-coin",
+            "symbol": "EURC"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0xCB8FA9a76b8e203D8C3797bF438d8FB81Ea3326A",
+        "decimals": 18,
+        "symbol": "alUSD",
+        "sources": [
+          {
+            "id": "optimism:0xCB8FA9a76b8e203D8C3797bF438d8FB81Ea3326A",
+            "symbol": "alUSD"
+          },
+          {
+            "id": "coingecko:alchemix-usd",
+            "symbol": "alUSD"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x1610e3c85dd44Af31eD7f33a63642012Dca0C5A5",
+        "decimals": 18,
+        "symbol": "msETH",
+        "sources": [
+          {
+            "id": "optimism:0x1610e3c85dd44Af31eD7f33a63642012Dca0C5A5",
+            "symbol": "msETH"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x9dAbAE7274D28A45F0B65Bf8ED201A5731492ca0",
+        "decimals": 18,
+        "symbol": "msUSD",
+        "sources": [
+          {
+            "id": "optimism:0x9dAbAE7274D28A45F0B65Bf8ED201A5731492ca0",
+            "symbol": "msUSD"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x6c84a8f1c29108F47a79964b5Fe888D4f4D0dE40",
+        "decimals": 18,
+        "symbol": "tBTC",
+        "sources": [
+          {
+            "id": "optimism:0x6c84a8f1c29108F47a79964b5Fe888D4f4D0dE40",
+            "symbol": "tBTC"
+          },
+          {
+            "id": "coingecko:tbtc",
+            "symbol": "tBTC"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x03569CC076654F82679C4BA2124D64774781B01D",
+        "decimals": 18,
+        "symbol": "BOLD",
+        "sources": [
+          {
+            "id": "optimism:0x03569CC076654F82679C4BA2124D64774781B01D",
+            "symbol": "BOLD"
+          },
+          {
+            "id": "coingecko:liquity-bold-2",
+            "symbol": "BOLD"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x5A7fACB970D094B6C7FF1df0eA68D99E6e73CBFF",
+        "decimals": 18,
+        "symbol": "weETH",
+        "sources": [
+          {
+            "id": "optimism:0x5A7fACB970D094B6C7FF1df0eA68D99E6e73CBFF",
+            "symbol": "weETH"
+          },
+          {
+            "id": "ethereum:0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee",
+            "symbol": "weETH"
+          },
+          {
+            "id": "coingecko:wrapped-eeth",
+            "symbol": "weETH"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x7F5c764cBc14f9669B88837ca1490cCa17c31607",
+        "decimals": 6,
+        "symbol": "USDC.e",
+        "sources": [
+          {
+            "id": "optimism:0x7F5c764cBc14f9669B88837ca1490cCa17c31607",
+            "symbol": "USDC"
+          }
+        ]
+      },
+      {
+        "chainId": 10,
+        "token": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "decimals": 18,
+        "sources": [
+          {
+            "id": "coingecko:ethereum",
+            "symbol": "ETH"
+          }
+        ]
+      },
+      {
+        "chainId": 57073,
+        "token": "0x2D270e6886d130D724215A266106e6832161EAEd",
+        "decimals": 6,
+        "symbol": "USDC",
+        "sources": [
+          {
+            "id": "ink:0x2D270e6886d130D724215A266106e6832161EAEd",
+            "symbol": "USDC"
+          },
+          {
+            "id": "coingecko:usd-coin",
+            "symbol": "USDC"
+          }
+        ]
+      },
+      {
+        "chainId": 57073,
+        "token": "0x0200C29006150606B650577BBE7B6248F58470c1",
+        "decimals": 6,
+        "symbol": "USD\u20ae0",
+        "sources": [
+          {
+            "id": "ink:0x0200C29006150606B650577BBE7B6248F58470c1",
+            "symbol": "USDT0"
+          },
+          {
+            "id": "coingecko:usdt0",
+            "symbol": "USDT0"
+          }
+        ]
+      },
+      {
+        "chainId": 57073,
+        "token": "0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98",
+        "decimals": 8,
+        "symbol": "kBTC",
+        "sources": [
+          {
+            "id": "ink:0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98",
+            "symbol": "kBTC"
+          },
+          {
+            "id": "coingecko:kraken-wrapped-btc",
+            "symbol": "kBTC"
+          }
+        ]
+      },
+      {
+        "chainId": 57073,
+        "token": "0x4200000000000000000000000000000000000006",
+        "decimals": 18,
+        "symbol": "WETH",
+        "sources": [
+          {
+            "id": "ink:0x4200000000000000000000000000000000000006",
+            "symbol": "WETH"
+          },
+          {
+            "id": "ethereum:0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            "symbol": "WETH"
+          }
+        ]
+      },
+      {
+        "chainId": 57073,
+        "token": "0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+        "decimals": 6,
+        "symbol": "USDG",
+        "sources": [
+          {
+            "id": "ink:0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+            "symbol": "USDG"
+          },
+          {
+            "id": "ethereum:0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+            "symbol": "USDG"
+          },
+          {
+            "id": "coingecko:global-dollar",
+            "symbol": "USDG"
+          }
+        ]
+      },
+      {
+        "chainId": 57073,
+        "token": "0xF1815bd50389c46847f0Bda824eC8da914045D14",
+        "decimals": 6,
+        "symbol": "USDC.e",
+        "sources": [
+          {
+            "id": "ink:0xF1815bd50389c46847f0Bda824eC8da914045D14",
+            "symbol": "USDC.e"
+          }
+        ]
+      },
+      {
+        "chainId": 57073,
+        "token": "0xA3D68b74bF0528fdD07263c60d6488749044914b",
+        "decimals": 18,
+        "symbol": "weETH",
+        "sources": [
+          {
+            "id": "ink:0xA3D68b74bF0528fdD07263c60d6488749044914b",
+            "symbol": "weETH"
+          },
+          {
+            "id": "ethereum:0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee",
+            "symbol": "weETH"
+          },
+          {
+            "id": "coingecko:wrapped-eeth",
+            "symbol": "weETH"
+          }
+        ]
+      },
+      {
+        "chainId": 57073,
+        "token": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "decimals": 18,
+        "sources": [
+          {
+            "id": "coingecko:ethereum",
+            "symbol": "ETH"
+          }
+        ]
+      },
+      {
+        "chainId": 99901,
+        "token": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
+        "decimals": 6,
+        "symbol": "USDC",
+        "sources": [
+          {
+            "id": "elysium:0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
+            "symbol": "USDC"
+          },
+          {
+            "id": "coingecko:usd-coin",
+            "symbol": "USDC"
+          }
+        ]
+      },
+      {
+        "chainId": 99901,
+        "token": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+        "decimals": 18,
+        "symbol": "WHYPE",
+        "sources": [
+          {
+            "id": "elysium:0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+            "symbol": "WHYPE"
+          },
+          {
+            "id": "coingecko:hyperliquid",
+            "symbol": "HYPE"
+          }
+        ]
+      },
+      {
+        "chainId": 99901,
+        "token": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+        "decimals": 18,
+        "symbol": "KNTQ",
+        "sources": [
+          {
+            "id": "elysium:0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+            "symbol": "KNTQ"
+          },
+          {
+            "id": "coingecko:kinetiq",
+            "symbol": "KNTQ"
+          }
+        ]
+      },
+      {
+        "chainId": 99901,
+        "token": "0x248888D396A546A69A188f3Deb476964e581E9d0",
+        "decimals": 18,
+        "symbol": "kHYPE",
+        "sources": [
+          {
+            "id": "elysium:0x248888D396A546A69A188f3Deb476964e581E9d0",
+            "symbol": "kHYPE"
+          },
+          {
+            "id": "hyperliquid:0xfD739d4e423301CE9385c1fb8850539D657C296D",
+            "symbol": "kHYPE"
+          }
+        ]
+      },
+      {
+        "chainId": 99901,
+        "token": "0xE9C29585EAe4B9a55b02a9605AEa892B40d972E8",
+        "decimals": 8,
+        "symbol": "UBTC",
+        "sources": [
+          {
+            "id": "elysium:0xE9C29585EAe4B9a55b02a9605AEa892B40d972E8",
+            "symbol": "UBTC"
+          },
+          {
+            "id": "coingecko:unit-bitcoin",
+            "symbol": "UBTC"
+          }
+        ]
+      },
+      {
+        "chainId": 99901,
+        "token": "0x0000000000000000000000000000000000000000",
+        "decimals": 18,
+        "symbol": "HYPE",
+        "sources": [
+          {
+            "id": "coingecko:hyperliquid",
+            "symbol": "HYPE"
+          },
+          {
+            "id": "elysium:0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+            "symbol": "WHYPE"
+          }
+        ]
       }
     ]
   },
@@ -419,7 +1016,10 @@
     "8453:0x0000000000000000000000000000000000000000": "8453:0x4200000000000000000000000000000000000006",
     "1:0x0000000000000000000000000000000000000000": "1:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
     "4663:0x0000000000000000000000000000000000000000": "4663:0x0bd7d308f8e1639fab988df18a8011f41eacad73",
-    "42161:0x0000000000000000000000000000000000000000": "42161:0x82af49447d8a07e3bd95bd0d56f35241523fbab1"
+    "42161:0x0000000000000000000000000000000000000000": "42161:0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+    "10:0x0000000000000000000000000000000000000000": "10:0x4200000000000000000000000000000000000006",
+    "57073:0x0000000000000000000000000000000000000000": "57073:0x4200000000000000000000000000000000000006",
+    "99901:0x0000000000000000000000000000000000000000": "99901:0xba876237b0f021a6c6d852d6c26e107997cc5e81"
   },
   "currentMarketReference": {
     "endpoint": "https://api.dexscreener.com",
@@ -429,5 +1029,125 @@
     "address": "0xcA11bde05977b3631167028862bE2a173976CA11",
     "runtimeHash": "0xd5c15df687b16f2ff992fc8d767b4216323184a2bbc6ee2f9c398c318e770891",
     "batchSize": 16384
+  },
+  "currentChainMarketReferences": [
+    {
+      "chainId": 4663,
+      "chain": "robinhood",
+      "quoteToken": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "quoteSymbol": "USDG",
+      "quoteDecimals": 6
+    }
+  ],
+  "onchainPricing": {
+    "minDepthUsdc": 5000,
+    "minHubDepthUsdc": 25000,
+    "maxSpreadBps": 500,
+    "hubs": {
+      "8453": {
+        "weth": "0x4200000000000000000000000000000000000006",
+        "extra": [
+          {
+            "token": "0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee",
+            "symbol": "AERO",
+            "decimals": 18
+          },
+          {
+            "token": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+            "symbol": "cbBTC",
+            "decimals": 8
+          },
+          {
+            "token": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+            "symbol": "USDT",
+            "decimals": 6
+          },
+          {
+            "token": "0x526728DBc96689597F85ae4cd716d4f7fCcBAE9d",
+            "symbol": "msUSD",
+            "decimals": 18
+          },
+          {
+            "token": "0x7Ba6F01772924a82D9626c126347A28299E98c98",
+            "symbol": "msETH",
+            "decimals": 18
+          }
+        ]
+      },
+      "1": {
+        "weth": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "extra": [
+          {
+            "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+            "symbol": "USDT",
+            "decimals": 6
+          },
+          {
+            "token": "0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+            "symbol": "USDG",
+            "decimals": 6
+          }
+        ]
+      },
+      "10": {
+        "weth": "0x4200000000000000000000000000000000000006",
+        "extra": [
+          {
+            "token": "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58",
+            "symbol": "USDT",
+            "decimals": 6
+          },
+          {
+            "token": "0x4200000000000000000000000000000000000042",
+            "symbol": "OP",
+            "decimals": 18
+          }
+        ]
+      },
+      "42161": {
+        "weth": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+        "extra": [
+          {
+            "token": "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9",
+            "symbol": "USDT0",
+            "decimals": 6
+          },
+          {
+            "token": "0x004B506865409877C9fA29bfb1ebA929984B9bbC",
+            "symbol": "USDG",
+            "decimals": 6
+          }
+        ]
+      },
+      "57073": {
+        "weth": "0x4200000000000000000000000000000000000006",
+        "extra": [
+          {
+            "token": "0x0200C29006150606B650577BBE7B6248F58470c1",
+            "symbol": "USDT0",
+            "decimals": 6
+          },
+          {
+            "token": "0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+            "symbol": "USDG",
+            "decimals": 6
+          }
+        ]
+      },
+      "4663": {
+        "weth": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+        "extra": [
+          {
+            "token": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+            "symbol": "USDG",
+            "decimals": 6
+          }
+        ]
+      },
+      "99901": {
+        "nativeWrapped": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+        "extra": []
+      }
+    }
   }
 }

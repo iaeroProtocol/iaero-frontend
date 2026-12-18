@@ -2,7 +2,7 @@ import {ContractFunctionRevertedError,formatUnits,getAddress,isAddress,parseAbi,
 import type {Action,Activity,RewardLeg} from '../domain';
 import type {BaseClient} from './client';
 import type {Bootstrap} from './types';
-import {mapReadBatches} from './read-concurrency';
+import {mapReadBatches,MULTICALL_BATCH_BYTES} from './read-concurrency';
 
 // [VERIFIED: protocol/contracts/EpochStakingDistributor.sol:339-345]
 export const CLAIM_MANY_ABI=parseAbi(['function claimMany(address[] tokens,uint256[] epochs)','function previewClaimsForEpoch(address user,address[] tokens,uint256 epoch) view returns(uint256[])','error ERC20InsufficientBalance(address sender,uint256 balance,uint256 needed)','error SafeERC20FailedOperation(address token)']);
@@ -53,7 +53,7 @@ export async function previewRewardClaims(client:BaseClient,distributor:Address,
  if(principalIndex!==undefined)jobs.push({address:distributor,abi:rewardBalanceAbi,functionName:'totalStaked',args:[]});
  let native:bigint|undefined;const nativeRead=groups.some(g=>BigInt(g.token)===0n)?Promise.resolve().then(()=>client.getBalance({address:distributor,blockNumber:block.number})).then(v=>{if(uint(v))native=v;}).catch(()=>{}):Promise.resolve();
  let results:any[];
- if(boot?.contracts?.multicall3?.deployed&&typeof client.multicall==='function')results=await client.multicall({multicallAddress:boot.registry.sweep.multicall3,contracts:jobs,allowFailure:true,blockNumber:block.number,batchSize:16384}) as any;
+ if(boot?.contracts?.multicall3?.deployed&&typeof client.multicall==='function')results=await client.multicall({multicallAddress:boot.registry.sweep.multicall3,contracts:jobs,allowFailure:true,blockNumber:block.number,batchSize:MULTICALL_BATCH_BYTES}) as any;
  else results=await mapReadBatches(jobs,async job=>{try{return {status:'success',result:await client.readContract({...job,blockNumber:block.number})};}catch(error){return {status:'failure',error};}});
  await nativeRead;if(results.length!==jobs.length)throw Error('Grouped reward reads are incomplete. Recheck availability before claiming.');
  const result=(i:number)=>results[i]?.status==='success'?results[i].result:undefined;

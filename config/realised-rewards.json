@@ -1,0 +1,14 @@
+{
+  "chainId": 8453,
+  "usdc": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "usdcCodeHash": "0xa6705a10bb756b5dea144591118be77d7af0c3eee3bf2dfe2583dcb0364fefab",
+  "harvester": "0x77f90d2ddb15ffe28fa322ada351d11da3b8bfe5",
+  "historyFromBlock": "53473982",
+  "maxLogBlocks": 100000,
+  "maxReceiptRows": 5000,
+  "converters": [
+    {"name":"iAERO","address":"0xa397ad9f43967b9ae7ab54e2ddf61cf8c5585bd8","core":"0x44d8172b95a208082327f58c5b42269d48a34847","funder":"0x77f90d2ddb15ffe28fa322ada351d11da3b8bfe5","codeHash":"0x692e6101bb9d1a2ca7782e0c7fefa3e96c0e502cd83878329c570c3b9a1900b9","active":true},
+    {"name":"LIQ","address":"0x0ae00b90d82e235834e687b8e1b25ced9c963414","core":"0xb72e2d351ad60b97542227ccf58cf9846d1866d1","funder":"0x3276f8f45369a5f61d3b962e1caad2afe069f2ab","codeHash":"0xfb84e1c5d4bb5086355e6404b6d85f01fcc51b84697d1dca1a2200cb17335de6","active":false},
+    {"name":"LIQ","address":"0xa3181187893a54966e0d14ffbae63d7a16edd88a","core":"0xb72e2d351ad60b97542227ccf58cf9846d1866d1","funder":"0x172e7bf5e0890427bb3bde203f2c6ce143564a4f","codeHash":"0x6488f49c5395c0b7d95b91f456bce6ef6147eb225efd031d2d93c74da68eec3a","active":true}
+  ]
+}

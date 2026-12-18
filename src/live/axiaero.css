@@ -1,0 +1,38 @@
+/* aXiAERO conversion, profit and yield (read-only display). */
+.axi-insight{margin-top:24px;padding:23px 27px;display:grid;gap:16px;min-width:0}
+.axi-insight-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;min-width:0}
+.axi-insight-head>div{min-width:0}
+.axi-insight-label{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.axi-insight-head h2{margin:6px 0 0;font-size:18px;letter-spacing:-.03em}
+.axi-insight-asof{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.axi-insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-width:0}
+.axi-metric{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px}
+.axi-metric>p,.axi-metric>small,.axi-forward>p{margin:0;font-size:11px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere}
+.axi-figure{display:block;font-size:20px;font-weight:650;line-height:1.3;letter-spacing:-.03em;overflow-wrap:anywhere}
+.axi-figure.axi-quiet{font-size:15px;color:var(--ink)}
+.axi-figure.axi-rate{color:var(--blue)}
+.axi-up{color:var(--green)}
+.axi-usdc-part{color:var(--ink)!important}
+.axi-breakdown{margin:2px 0 0;display:grid;gap:6px;min-width:0}
+.axi-breakdown>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;min-width:0}
+.axi-breakdown dt{color:var(--muted);flex:none}
+.axi-breakdown dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere;min-width:0}
+.axi-basis{font-size:11px;color:var(--muted)}
+.axi-basis>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none;font-weight:600;color:var(--ink)}
+.axi-basis>summary::-webkit-details-marker{display:none}
+.axi-basis[open]>summary .icon{transform:rotate(180deg)}
+.axi-forward{display:grid;gap:5px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line);min-width:0}
+.axi-forward>strong{font-size:16px;font-weight:650;letter-spacing:-.02em}
+.axi-estimate{display:grid;gap:7px;min-width:0}
+.axi-estimate>p{margin:0;font-size:11px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere}
+/* Measured figure, below the forecast: rate colour for a figure, quiet while pending (as .axi-rate / .axi-quiet before). */
+.axi-measured>strong{color:var(--blue)}
+.axi-measured.axi-measured-pending>strong{font-size:15px;color:var(--ink)}
+.axi-insight-status{margin:0;font-size:11px;color:var(--muted)}
+.axi-insight-details{margin-top:0}
+.axi-insight-details>div{display:grid;gap:8px;padding-bottom:6px}
+.axi-insight-details p{margin:0;overflow-wrap:anywhere}
+.axi-rate-note{display:block;margin-top:3px;font-size:10px;font-weight:500;color:var(--muted);overflow-wrap:anywhere}
+.post-positions .axi-rate-note{margin:-6px 0 8px 33px}
+@media (max-width:900px){.axi-insight-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.axi-insight{padding:20px 16px;gap:14px}.axi-metric{padding:14px}.axi-figure{font-size:18px}.post-positions .axi-rate-note{margin-left:0}}

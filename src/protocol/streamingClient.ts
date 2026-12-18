@@ -24,19 +24,30 @@ export type ReadClient = {
   waitForTransactionReceipt: (request:{hash:Hash;onReplaced?:(replacement:unknown)=>void}) => Promise<{status:string;transactionHash?:Hash}>;
   getTransactionReceipt?: (request:{hash:Hash}) => Promise<{status:string;transactionHash?:Hash}>;
 };
-export type StakingWriter = (request:any) => Promise<Hash>;
-export function walletSender(client:ReadClient,write:StakingWriter,c:SaeroAddresses,user:Address,identity:()=>Promise<Address|undefined>) {
+// `prepared` is the optional result of `prepare`, read beside the simulation
+// and complete before the browser lock, the journal and the wallet request.
+export type StakingWriter = (request:any,prepared?:unknown) => Promise<Hash>;
+export function walletSender(client:ReadClient,write:StakingWriter,c:Pick<SaeroAddresses,'chainId'>,user:Address,identity:()=>Promise<Address|undefined>,prepare?:()=>Promise<unknown>) {
   const guard=async()=>{
     if(await client.getChainId()!==c.chainId || (await identity())?.toLowerCase()!==user.toLowerCase()) throw Error('Wallet or network changed. Refresh before continuing.');
   };
   return async(address:Address,abi:readonly unknown[],functionName:string,args:readonly unknown[]=[])=>{
     await guard();
-    const simulation=await client.simulateContract({address,abi,functionName,args,account:user,chainId:c.chainId});
-    // Simulation may be slow enough for the connected wallet or network to change.
-    await guard();
+    // [Release B, B1] An optional read-only preparation (the submission
+    // recovery baseline) runs beside the simulation; it never fails the send.
+    const [simulation,prepared]=await Promise.all([
+      client.simulateContract({address,abi,functionName,args,account:user,chainId:c.chainId}),
+      prepare?Promise.resolve().then(prepare).catch(()=>undefined):undefined,
+    ]);
+    // Simulation may be slow enough for the connected wallet or network to
+    // change. [Release B, B1] The guard below is the only check after the
+    // simulation: it runs the same relay-chain, wallet account and network
+    // checks after the browser lock and journal entry, before any write, and a
+    // failure clears that journal entry. (The identical check that ran before
+    // the lock was removed: no write, journal entry or lock outlives either.)
     return trackBrowserTransaction(client,{chainId:c.chainId,user,to:address,action:functionName},async journal=>{
     try{await guard();}catch(error){journal.complete();throw error;}
-    const hash=await write({...simulation.request,chainId:c.chainId,account:user});journal.broadcast(hash);
+    const hash=await write({...simulation.request,chainId:c.chainId,account:user},prepared);journal.broadcast(hash);
     let replaced=false;
     const receipt=await client.waitForTransactionReceipt({hash,onReplaced:()=>{replaced=true;journal.replaced();}});
     if(replaced||receipt.transactionHash?.toLowerCase()!==hash.toLowerCase()){
@@ -74,10 +85,10 @@ export async function readStreaming(client:ReadClient,c:SaeroAddresses,user:Addr
   ]);
   return {block:block.number,timestamp:Number(block.timestamp),...rewards,balance,totalStaked,paused,wallet};
 }
-export function streamingApr(s:StreamingSnapshot,prices?:{iaeroUsd:number;usdcUsd:number;asOf:number}):number|null {
+export function streamingApr(s:Pick<StreamingSnapshot,'timestamp'|'totalStaked'|'periodFinish'|'rewardRate'|'precision'>,prices?:{iaeroUsd:number;usdcUsd:number;asOf:number}):number|null {
   if(s.periodFinish===undefined||s.rewardRate===undefined||s.precision===undefined)return null;
   if (s.timestamp >= s.periodFinish || s.totalStaked === 0n) return 0;
-  if (!prices || ![prices.iaeroUsd,prices.usdcUsd].every(p=>Number.isFinite(p)&&p>0) || prices.asOf>s.timestamp+60 || s.timestamp-prices.asOf>900) return null;
+  if (!prices || !Number.isFinite(prices.asOf) || ![prices.iaeroUsd,prices.usdcUsd].every(p=>Number.isFinite(p)&&p>0) || prices.asOf>s.timestamp+60 || s.timestamp-prices.asOf>900) return null;
   const apr=Number(s.rewardRate)/Number(s.precision)/1e6*31536000*prices.usdcUsd/(Number(s.totalStaked)/1e18*prices.iaeroUsd)*100;
   return Number.isFinite(apr)?apr:null;
 }

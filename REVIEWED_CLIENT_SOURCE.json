@@ -11,21 +11,36 @@
       "sha256": "20234f93a80f1b2ba0e8870d46f3223801f79c8f348ff06ca24b33e65b278c52"
     },
     {
-      "file": "src/protocol/pendingTransaction.ts",
-      "sha256": "84b02b11ed9158fa1bf471d472a4dec4c3b939b2e83f3f1f167053371d7ef633"
-    },
-    {
       "file": "src/protocol/saeroAddresses.ts",
       "sha256": "c79b89f74b2a4287a9eec7a0a67c1ff37c09ec7b2e7ab8276cc2a08c9501e236"
-    },
-    {
-      "file": "src/protocol/streamingClient.ts",
-      "sha256": "e5e087f6f9fdda4a72e84a492a592b66e0b7500e096866061a05f9aed506e7fe"
     },
     {
       "file": "src/protocol/vaultClient.ts",
       "sha256": "fec97ba9f9fbf18b1e97ac2256506b5922b9b702d347e55c9e435bb032151564"
     }
   ],
-  "scope": "Six byte-identical reviewed client copies. New local adapters reuse walletSender and pendingTransaction for legacy claims/withdrawals, exact-amount reward sweeps and explicitly selected previous staking. New user-facing stack remains undeployed; independent review of the new adapters is pending."
+  "scope": "Four byte-identical reviewed client copies plus separately recorded pendingTransaction and streaming APR audit fixes. Original review provenance is retained; independent follow-up remains pending.",
+  "clientFilesModifiedForAuditFix": [
+    {
+      "file": "src/protocol/pendingTransaction.ts",
+      "originalSha256": "84b02b11ed9158fa1bf471d472a4dec4c3b939b2e83f3f1f167053371d7ef633",
+      "sha256": "0f70ce4d38dd5f1c63d7a1dcace6a482d97ead93207c9df97dd014be6e76d859",
+      "finding": "STK2-L01",
+      "change": "Bind explicit pending resolution to its reviewed attempt and wallet generation. Existing callers retain their previous behavior.",
+      "independentReview": "PENDING"
+    },
+    {
+      "file": "src/protocol/streamingClient.ts",
+      "originalSha256": "e5e087f6f9fdda4a72e84a492a592b66e0b7500e096866061a05f9aed506e7fe",
+      "sha256": "f61afc8fcf6881bd491df624a1b6556ee24ef8eadcb9a57352472a20ed7e3ab2",
+      "finding": "WEB-MIG-05",
+      "change": "Narrow the funded APR input type to fields actually used, and reject unavailable price timestamps. Wallet transaction functions are unchanged.",
+      "independentReview": "PENDING",
+      "priorLiqIntegrationSha256": "fb1fc30623af10f748b11b7319d66925fefff0887adcd3443a46e99e4a8965e7",
+      "additionalFinding": "LIQKU-M02",
+      "additionalChange": "Narrow walletSender configuration type to its only required field, chainId. Its runtime guards, simulation, transaction journal and receipt checks are byte-identical; the V3 dispatcher supplies Base chainId directly without a legacy registry.",
+      "priorPerfReleaseBSha256": "9d8aff22a461ac8e6bbd681cb781c232a4ce2cbf7f3e5e38aa0b6c93017aeef7",
+      "perfReleaseBChange": "Release B (B1, 13 Nov 2026): walletSender drops the identical guard that ran between the simulation and the browser lock; the guard after the lock and journal entry runs the same relay-chain, wallet account and network checks before any write and clears the journal on failure. An optional read-only prepare() (the submission-recovery baseline) runs beside the simulation and is passed to write(); it never fails the send. What is simulated, signed and sent, the journal, the lock and the receipt/replacement checks are unchanged. See PERF_RELEASE_B_TESTLOG.md."
+    }
+  ]
 }

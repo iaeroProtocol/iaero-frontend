@@ -5,9 +5,10 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {addClaim,addSnapshot,annualisedWeeklyApy,blankLedger,loadLedger,summariseYield,updateLedger,WEEK,type YieldClaim,type YieldSnapshot} from '../server/yield-ledger';
 import {verifyYieldReceipt} from '../server/protocol-yield';
+import {marketWorth} from './helpers/iaero-market';
 const h=('0x'+'11'.repeat(32)) as `0x${string}`,token='0x'+'22'.repeat(20),position='8453:asset:1584',now=2000000;
 const claim=(patch:Partial<YieldClaim>={}):YieldClaim=>({id:'8453:'+h+':1',chainId:8453,block:'123',blockHash:h,timestamp:now-5,transactionHash:h,logIndex:1,manager:token,recipient:token,token,amount:'1000000',decimals:6,symbol:'USDC',kind:'fees',programId:null,valueUsdcWad:'1000000000000000000',valuation:'exact-usdc',providers:2,...patch});
-const snapshot=(patch:Partial<YieldSnapshot>={}):YieldSnapshot=>({id:'now',timestamp:now,recordedAt:now*1000,backingAero:'1000000000000000000000',tvlUsdcWad:'1000000000000000000000',assets:[],pendingComplete:true,chains:[8453],errors:[],...patch});
+const snapshot=(patch:Partial<YieldSnapshot>={}):YieldSnapshot=>({id:'now',timestamp:now,recordedAt:now*1000,backingAero:'1000000000000000000000',tvlUsdcWad:'1000000000000000000000',assets:[],pendingComplete:true,chains:[8453],errors:[],iaeroMarket:marketWorth('1000000000000000000000',Math.min(patch.timestamp??now,now)),...patch});
 const state=()=>{const s=blankLedger(position);s.cursors[8453]={block:'123',hash:h,timestamp:now,fromBlock:'0',providers:2,complete:true,gauges:[]};addSnapshot(s,snapshot({id:'baseline',timestamp:now-WEEK}));addSnapshot(s,snapshot());return s;};
 describe('durable receipt history',()=>{
  it('persists exact large amounts across close/reopen and deduplicates receipt replays',async()=>{

@@ -5,7 +5,7 @@ import {AppErrorBoundary} from './async-section';
 import './styles.css';
 import './readability.css';
 import './visual-upgrade.css';
-import './overview-dashboard.css';
-import './portfolio-dashboard.css';
+import './post-cutover.css';
+import './post-cutover-mobile.css';
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><AppErrorBoundary><App/></AppErrorBoundary></React.StrictMode>);

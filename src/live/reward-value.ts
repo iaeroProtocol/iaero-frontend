@@ -1,5 +1,6 @@
 import {formatUnits,type Address} from 'viem';
 import {groupRewards,type RewardGroup} from './rewards';
+import {SERVER_CLOCK_SKEW_MS} from '../protocol-data/yield-freshness';
 import type {RewardLeg} from '../domain';
 import type {LiveState} from './types';
 
@@ -10,7 +11,7 @@ export const liveValueKey=(state:LiveState)=>rewardValueKey(state.address,state.
 export const activeRewardValue=(state:LiveState)=>state.rewardValuation?.key===liveValueKey(state)?state.rewardValuation:undefined;
 export function portfolioRewardValue(state:LiveState){
   const data=activeRewardValue(state),stale=!!data&&Date.now()-data.asOf>120000;
-  const unknownReads=!!state.error||!!state.rewardReadErrors||!!state.rewardSelectionError||!!state.boot?.rewardRegistryError||(state.historyMode==='all'&&!state.legacyDiscovery?.complete);
+  const unknownReads=!!state.rewardsLoading||!!state.error||!!state.rewardReadErrors||!!state.rewardSelectionError||!!state.boot?.rewardRegistryError||(state.historyMode==='all'&&!state.legacyDiscovery?.complete);
   const partial=!data||stale||data.loading||!!data.unpriced||!!data.pending||unknownReads||state.oldAutoEarned===undefined;
   const positive=!!data?.priced&&!stale||(state.oldAutoEarned??0n)>0n;
   const known=positive||!!data&&!partial&&data.totalWad!==null;
@@ -23,7 +24,7 @@ export function valuationSnapshot(key:string,groups:readonly RewardGroup[],value
 }
 export async function priceRewards(key:string,rows:readonly RewardLeg[],usdc:Address,onUpdate:(value:RewardValuation)=>void,signal:AbortSignal,fetcher:typeof fetch=fetch,previous?:RewardValuation){
   const groups=groupRewards(rows),values:Record<string,RewardTokenValue>={};
-  const fresh=(v:RewardTokenValue|undefined)=>!!v&&v.valueWad!==null&&Number.isSafeInteger(v.quotedAt)&&Date.now()-v.quotedAt<=120000&&v.quotedAt<=Date.now()+5000;
+  const fresh=(v:RewardTokenValue|undefined)=>!!v&&v.valueWad!==null&&Number.isSafeInteger(v.quotedAt)&&Date.now()-v.quotedAt<=120000&&v.quotedAt<=Date.now()+SERVER_CLOCK_SKEW_MS;
   if(previous?.key===key)for(const g of groups){const v=previous.values[g.token.toLowerCase()];if(v?.amount===g.amount&&fresh(v))values[g.token.toLowerCase()]=v;}
   for(const g of groups)if(g.token.toLowerCase()===usdc.toLowerCase())values[g.token.toLowerCase()]={token:g.token,amount:g.amount,valueWad:g.amount*10n**12n,source:'usdc',quotedAt:Date.now()};
   let next=0,refreshErrors=0;const publish=(loading:boolean)=>onUpdate({...valuationSnapshot(key,groups,values,loading),...(refreshErrors?{refreshErrors}:{})});
@@ -36,7 +37,7 @@ export async function priceRewards(key:string,rows:readonly RewardLeg[],usdc:Add
       try{
         const params=new URLSearchParams({token:g.token,amount:g.amount.toString()});if(g.decimals!==null)params.set('decimals',String(g.decimals));
         const r=await fetcher('/api/rewards/value?'+params,{cache:'no-store',signal});if(!r.ok)throw Error('Reward value request unavailable.');transient=false;const data=await r.json();
-        if(!r.ok||String(data.token).toLowerCase()!==g.token.toLowerCase()||data.amount!==g.amount.toString()||data.valueWad!==null&&!/^\d{1,180}$/.test(String(data.valueWad))||!['quote','reference','unavailable'].includes(data.source)||!Number.isSafeInteger(data.quotedAt)||Date.now()-data.quotedAt>120000||data.quotedAt>Date.now()+5000)throw Error('Unknown reward value.');
+        if(!r.ok||String(data.token).toLowerCase()!==g.token.toLowerCase()||data.amount!==g.amount.toString()||data.valueWad!==null&&!/^\d{1,180}$/.test(String(data.valueWad))||!['quote','reference','unavailable'].includes(data.source)||!Number.isSafeInteger(data.quotedAt)||Date.now()-data.quotedAt>120000||data.quotedAt>Date.now()+SERVER_CLOCK_SKEW_MS)throw Error('Unknown reward value.');
         if((data.valueWad===null)!==(data.source==='unavailable'))throw Error('Unknown reward value.');
         value={token:g.token,amount:g.amount,valueWad:data.valueWad===null?null:BigInt(data.valueWad),source:data.source,quotedAt:data.quotedAt};
       }catch{refreshErrors++;const cached=values[g.token.toLowerCase()];value=transient&&fresh(cached)?cached:{token:g.token,amount:g.amount,valueWad:null,source:'unavailable',quotedAt:Date.now()};}

@@ -1,48 +1,84 @@
-# iAERO app
+# iAERO App (`app.iaero.finance`)
 
-The iAERO frontend combines live positions, original-token reward claims, LIQ staking, reward sweeps, Rift routes and shared protocol yield. The separate AeroStakeDeposit contract is connected at `0xD5E4a7869D1189caa617749d483aaD95Af370c70`. Its exact runtime, immutable links and refusal version are verified independently of the future USDC staking stream. Deposit controls open only when fresh on-chain checks permit them. The replacement USDC stream and wrappers remain gated by their own deployment manifest.
+Production frontend, Pages API Worker, and scheduled protocol-history recorder for **iAERO** — liquid Aero (`iAERO`), USDC-earning staked iAERO (`xiAERO`), auto-compounding `aXiAERO`, USDC-earning `LIQ` staking, permanent-lock deposits (`AeroStakeDeposit`), Rift cross-chain buy routes, and live multi-chain protocol yield reporting.
 
-## New AERO and stake deposits
+- **Live App:** https://app.iaero.finance
+- **Documentation:** https://docs.iaero.finance
+- **Multi-Chain Token Sweeper:** https://sweeper.iaero.finance
 
-The Deposit page supports new AERO and existing Aero stake NFTs, with exact ERC20 or single-NFT approvals. It rechecks after approvals and simulates before each wallet request. A lower LIQ preview requires a fresh review; the app never submits a zero LIQ minimum. Old Aerodrome AERO is directed to the official upgrade page. The handoff's version 3, revision 5 guidance is preserved byte-for-byte in `config/aero-deposit.reasons.v3.json`.
+## Live Protocol Contracts (Base Mainnet, Chain ID 8453)
 
-Source, runtime and refusal-table identities live in `config/aero-deposit.json`. Protocol TVL includes the primary stake and verified separate vault-held NFTs, deduplicated at the same finalized block. The existing yield recorder continues to identify its explicit primary position; this frontend change does not rewrite historical yield.
+All contract addresses and code hashes are verified on-chain at finalized Base blocks against the repo manifests (`config/` and `public/`):
 
-`npm run test:browser:deposit` checks compiled desktop and phone screens with a deterministic wallet and RPC. For an isolated deployed-contract replay, set `DEPOSIT_FORK_CONTEXT` to a public JSON file containing `forkUrl`, `readBridgeUrl`, `forkBlock` and `forkBlockHash`, then run `npm run test:deposit:fork`. The URLs must be loopback HTTP, and the bridge must forward read methods only. The execution replay resets its disposable Anvil and impersonates accounts locally; no signing key is loaded. `npm run test:deposit:worker-read` separately checks the exact compiled production Worker against approved-provider reads through that bridge, with a fresh local D1 and normal finalized tags, deadlines and freshness guards. It makes no chain writes. Author-run tests do not close independent review, Safe signature, keeper, provider or owner go-live gates.
+| Component | Address | Config Manifest |
+| --- | --- | --- |
+| `iAERO` token | `0x81034Fb34009115F215f5d5F564AAc9FfA46a1Dc` | `config/base.registry.json` |
+| `LIQ` token | `0x7ee8964160126081cebC443a42482E95e393e6A8` | `config/base.registry.json` |
+| `xiAERO` staking core | `0x44D8172b95a208082327f58c5b42269d48a34847` | `public/xiaero-config.json` |
+| `aXiAERO` compounding vault | `0xa00FeB9AA79612f380D523894321F52AD34EB416` | `public/xiaero-config.json` |
+| `xiAERO` revenue converter | `0xA397Ad9f43967b9AE7Ab54E2dDf61CF8c5585bd8` | `public/xiaero-config.json` |
+| `LIQ` USDC staking core | `0xb72e2d351ad60b97542227ccf58cf9846d1866d1` | `public/liq-v3-config.json` |
+| `LIQ` converter (v4) | `0xa3181187893a54966e0d14ffbae63d7a16edd88a` | `public/liq-v3-config.json` |
+| `AeroStakeDeposit` | `0xc9B2D05873a3c49a4142a04a2DCBda81aCC2570D` | `config/aero-deposit.json` |
+| Protocol veNFT Vault | `0xA21cA21973681bB68A42B8387E86cA7c144D2de2` | `config/aero-deposit.json` |
+| Legacy `stiAERO` (claim / unstake) | `0x72C135B8eEBC57A3823f0920233e1A90FF4D683D` | `config/base.registry.json` |
+| Legacy Auto-USDC Vault (withdraw) | `0xFE5c929677D97723dc822C86c93c7e2D1B59c774` | `config/base.registry.json` |
+| Legacy `LIQ` distributor (claim / unstake) | `0xb81efc6be6622Bf4086566210a6aD134cd0CDdA4` | `config/base.registry.json` |
 
-## Local development
+## App Routes & Features
 
-Use Node 22.19 or later, then `npm ci` and `npm run dev`. The local app runs at http://127.0.0.1:4317. `?demo=1` opens a separate sample account. Production builds remove the local preview ribbon and use actual wallet-confirmed actions.
+- **`/` (`/overview`) — Stake & Overview:** Stake `iAERO` into `xiAERO` (USDC rewards, 7-day unlock) or `aXiAERO` (auto-compounding `xiAERO`), view protocol TVL, `iAERO` peg, live 7-day gross & staker net APY/APR, and realised USDC receipts.
+- **`/liq` — LIQ Staking:** Stake `LIQ` into the active USDC-earning staking core (7-day lock) and manage pending unlocks or claimable USDC.
+- **`/deposit` — Deposit AERO / Aero Stake NFTs:** Permanently lock new `AERO` or existing Aero stake NFTs via `AeroStakeDeposit` (`0xc9B2...570D`) with on-chain pre-flight verification, refusal-table checks (`config/aero-deposit.reasons.v4.json`), and LIQ slippage protection. Legacy Aerodrome AERO is directed to the official upgrade page.
+- **`/get` — Get iAERO:** Cross-chain acquisition via Rift (EVM, Bitcoin, HyperCore) with client-side recovery backup/import, plus Base swap routing.
+- **`/portfolio` — Portfolio:** Unified read-only summary of wallet balances, `xiAERO` / `aXiAERO` / `LIQ` staking positions, and legacy balances.
+- **`/legacy` — Legacy Positions:** Claim remaining original-token rewards and withdraw from legacy `stiAERO`, legacy Auto-USDC Vault, and legacy `LIQ` staking, plus in-app reward sweepers.
 
-The local server selects only approved read-only RPC settings. No signing key is needed. Browser bundles contain no private RPC or quote credential. The public mobile-wallet project ID lives in `config/wallet.public.json`.
+## Yield & Realised Rewards Reporting
 
-## Production build
+- **Protocol Yield (`worker/index.ts`, `config/protocol-yield.json`):** A dedicated Cloudflare Worker runs every 5 minutes and records finalized voting rewards for protocol position `#1584` across **7 active Aero chains** — **Base (`8453`), Ethereum (`1`), OP Mainnet (`10`), Arbitrum One (`42161`), Robinhood Chain (`4663`), Ink (`57073`), and Elysium (`99901`)** — into Cloudflare D1 (`YIELD_DB`).
+- **APY / APR Basis (`earned-token-growth-v3-iaero-window-end`):** 7-day earned reward growth valued via DefiLlama and on-chain Aero pool prices over window-end `iAERO` market value. Reports both protocol gross APY/APR and `xiAERO` stakers' 80% net APY/APR (over staked `iAERO`), while `LIQ` USDC staking APR reflects the 8% protocol revenue share over staked `LIQ` market value.
+- **Realised Staking USDC (`config/realised-rewards.json`):** Separately tracks actual USDC realised by the canonical `iAERO` and `LIQ` staking converters (swap outputs plus direct USDC receipts, excluding internal pushes/notifications) alongside unsold converter inventory valued via registered Aero pools.
 
-`npm run pages:build` creates `.vercel/output/static`, preserving the existing Cloudflare Pages build command and output location. `npm run build:pages` produces an isolated `.release/pages` directory for manual preview deployment and tests. Both compile the same Pages Worker, remove public source maps, and use same-origin APIs. The existing Next frontend remains recoverable at commit `0f3e3e6` and its retained Cloudflare deployment.
+## Local Development
 
-The Pages environment needs these bindings:
+Requires **Node.js >= 22.19.0** (see `.nvmrc`).
 
-- `BASE_READ_RPC_URLS`: encrypted JSON array containing the owner-approved Alchemy Base endpoint. Two independent HTTPS providers remain supported for future corroboration.
-- `ZERO_EX_API_KEY`: the existing server-side 0x credential.
-- `YIELD_DB`: the shared Cloudflare D1 ledger.
-- `APP_ALLOWED_ORIGINS`: explicit public HTTPS origins allowed to call the app APIs.
-- `LEGACY_API_ORIGIN`: the retained immutable Pages deployment serving pre-existing stats, token-price, generic 0x quote and spam-report integrations.
-- `COLLECTOR_ENABLED`: health reporting must match the separate recorder's activation.
+```bash
+npm ci
+npm run dev
+```
 
-Use compatibility date `2026-07-30` with `global_fetch_strictly_public` for the retained API routes and recorder price requests. Private settings belong in Cloudflare bindings, never VITE variables. The reviewed clients in `src/protocol` retain their original bytes; `REVIEWED_CLIENT_SOURCE.json` records their identities. The root `keeper/` and original `docs/` are preserved.
+The local preview runs at `http://127.0.0.1:4317` (`?demo=1` loads a sample read-only account). Browser bundles contain no private RPC keys or quote credentials; public WalletConnect configuration lives in `config/wallet.public.json`.
 
-## Shared history
+## Production Build & Deployment
 
-A separate scheduled Worker in `worker/index.ts` records finalized Base, Ethereum and Robinhood rewards into D1 every five minutes. Pages reads the same database. Browser requests cannot start collection or mutate the ledger. The recorder needs Workers Paid; the Free plan's CPU and external-request limits are insufficient for these verified reads.
+```bash
+npm run pages:build   # outputs .vercel/output/static for Cloudflare Pages auto-deploy
+npm run build:pages   # outputs isolated .release/pages + manifest for manual preview/checks
+```
 
-`config/wrangler.history.production.jsonc` describes the recorder with collection disabled by default. Set its encrypted `YIELD_RPC_SOURCES` binding, apply `worker/migrations`, import and verify every existing fact, then activate the cron. A fresh scheduled observation and `/api/protocol-yield/health` must pass before release. Robinhood remains explicitly provisional with one provider. Read `SHARED_HISTORY.md` for valuation and observation-window rules.
+Both commands compile the React/Vite bundle and the Pages Worker (`worker/pages.ts`), strip public source maps, generate `_routes.json` and security `_headers` (CSP, HSTS, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`), and verify no local filesystem paths leak into build outputs (`scripts/check-release-paths.mjs`).
+
+### Required Cloudflare Pages Bindings
+
+- `BASE_READ_RPC_URLS` (secret): JSON array of server-side Base RPC HTTPS endpoint(s)
+- `ZERO_EX_API_KEY` (secret): server-side 0x quote API credential
+- `YIELD_DB` (D1 binding): shared Cloudflare D1 protocol-history ledger
+- `APP_ALLOWED_ORIGINS`: JSON array of allowed public HTTPS origins for app APIs
+- `LEGACY_API_ORIGIN`: retained immutable deployment for legacy public API endpoints
+- `COLLECTOR_ENABLED`: `"true"` when the scheduled history Worker (`config/wrangler.history.production.jsonc`) is active
+
+### Scheduled Protocol History Worker
+
+Configured in `config/wrangler.history.production.jsonc` (`worker/index.ts`, migrations in `worker/migrations/`). Requires Workers Paid, the encrypted `YIELD_RPC_SOURCES` binding, and the shared `YIELD_DB` D1 database. See `SHARED_HISTORY.md` for ledger invariants and observation-window rules.
 
 ## Verification
 
-Run `npm test`, `npm run typecheck`, and `node --test test/restored-rift/*.test.mjs`. The browser checks exercise claims, sweeps, Rift recovery, unavailable data, changing accounts, stale quotes and phone layouts with mocked wallets. `scripts/run-release-browser-checks.mjs` runs the complete local browser round. `scripts/pages-worker-check.mjs` exercises the compiled production Worker locally with approved read-only providers and a fresh D1.
+```bash
+npm run typecheck
+npm test
+npm run test:rift
+```
 
-These are author checks. They do not assert independent contract review, real-owner signing or physical-phone acceptance. Contract deployment and activation remain separate from publishing the frontend.
-
-Provider reliability: private RPC reads are paced per API key across chains, with bounded retries for HTTP 429/502/503/504 and Retry-After support. Authentication failures and contract reverts are preserved. Pages shares a one-minute finalized verification snapshot from the configured provider(s) through the derived cache in migration `0003_bootstrap_cache.sql`; expired proofs never become a fallback and cache hits do not renew their lifetime. This cache stores public contract metadata, not personal wallet balances or protocol reward facts. Apply the additive migration before publishing this backend.
-
-27 October operational decision: the owner requested Alchemy-only frontend and recorder reads after Infura exhausted its daily quota. The policy in `config/frontend-read-policy.json` accepts one Alchemy endpoint for app operation; API responses and the UI retain the actual provider count and mark independent confirmation pending. New Base, Ethereum and Robinhood observations use one provider each. Historical facts keep their original coverage. This does not close the separate two-provider contract launch gate.
+The reviewed protocol clients in `src/protocol/` retain their byte-pinned identities recorded in `REVIEWED_CLIENT_SOURCE.json`, and restored Rift modules are tracked in `RESTORED_RIFT_SOURCE.json`.

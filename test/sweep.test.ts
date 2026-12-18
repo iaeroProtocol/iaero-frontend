@@ -1,5 +1,5 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
-import {ContractFunctionRevertedError,decodeAbiParameters,decodeFunctionData,encodeAbiParameters,encodeEventTopics,encodeFunctionResult,getAddress,parseAbi,type Address,type EIP1193Provider,type Hash} from 'viem';
+import {maxUint256,ContractFunctionRevertedError,decodeAbiParameters,decodeFunctionData,encodeAbiParameters,encodeEventTopics,encodeFunctionResult,getAddress,parseAbi,type Address,type EIP1193Provider,type Hash} from 'viem';
 import registry from '../config/base.registry.json';
 import tokenFilter from '../config/spam-tokens.base.json';
 import {UNIT,parseAmount,type Activity,type RewardLeg} from '../src/domain';
@@ -99,14 +99,20 @@ describe('sweep input and quote boundaries',()=>{
   it('fails stale or tampered previews before any approval',async()=>{const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'USDC',100);await expect(runSweep(e.context,{...p,quotedAt:Date.now()-121000})).rejects.toThrow('quote changed');await expect(runSweep(e.context,{...p,existingOutput:1n})).rejects.toThrow('totals changed');expect(e.sent).toHaveLength(0);});
 });
 describe('sweep execution and ownership',()=>{
-  it('limits approvals and pulls to the reviewed amount; ignores the rest of a large wallet',async()=>{
+  it('reuses an unlimited allowance for a later larger sweep without another approval',async()=>{
+    const e=env();await runSweep(e.context,await buildSweepPreview(e.client,boot,user,[input],'USDC',100));
+    const larger={...input,amount:2n*input.amount};await runSweep(e.context,await buildSweepPreview(e.client,boot,user,[larger],'USDC',100));
+    expect(e.sent.filter(t=>t.name==='approve').map(t=>t.args[1])).toEqual([maxUint256]);
+    expect(e.sent.filter(t=>t.name==='executePlanFromCallerAdvanced').map(t=>t.args[0][0].amountIn)).toEqual([input.amount,larger.amount]);
+  });
+  it('defaults to unlimited approvals and pulls only the reviewed amount',async()=>{
     const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'USDC',100),result=await runSweep(e.context,p);
     const approval=e.sent.find(w=>w.name==='approve')!,trade=e.sent.find(w=>w.name==='executePlanFromCallerAdvanced')!;
-    expect(approval.args).toEqual([getAddress(registry.sweep.swapper),UNIT]);expect(trade.args[0][0].useAll).toBe(false);expect(trade.args[0][0].amountIn).toBe(UNIT);expect(trade.args[1].toLowerCase()).toBe(user);expect(trade.args[2]).toEqual({minTotalOut:99000000n,allowPartial:false});expect(result.outputAmount).toBe(100000000n);expect(e.sent.some(w=>w.name==='stake')).toBe(false);
+    expect(approval.args).toEqual([getAddress(registry.sweep.swapper),maxUint256]);expect(trade.args[0][0].useAll).toBe(false);expect(trade.args[0][0].amountIn).toBe(UNIT);expect(trade.args[1].toLowerCase()).toBe(user);expect(trade.args[2]).toEqual({minTotalOut:99000000n,allowPartial:false});expect(result.outputAmount).toBe(100000000n);expect(e.sent.some(w=>w.name==='stake')).toBe(false);
   });
   it('stakes only receipt-derived new iAERO, leaving all existing liquid iAERO alone',async()=>{
     const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'stake',100),result=await runSweep(e.context,p),swap=e.sent.find(w=>w.name==='execute')!,[route]=decodeAbiParameters(ROUTE_PARAMS,swap.args[1][0]);
-    const final=route;expect(swap.args[0]).toBe('0x00');expect(swap.args[1]).toHaveLength(1);expect(route.tokenIn.toLowerCase()).toBe(registry.aero.token.toLowerCase());expect(route.amountIn).toEqual({mode:0,value:100n*UNIT});expect(route.payerIsUser).toBe(true);expect(final.recipient.toLowerCase()).toBe(user);expect(final.minAmountOut>=p.minimumIaero!).toBe(true);expect(result.staked).toBe(100n*UNIT);expect(e.sent.find(w=>w.name==='stake')!.args[0]).toBe(100n*UNIT);expect(e.sent.filter(w=>w.name==='approve').at(-1)!.args).toEqual([registry.legacy.epochDistributor,100n*UNIT]);
+    const final=route;expect(swap.args[0]).toBe('0x00');expect(swap.args[1]).toHaveLength(1);expect(route.tokenIn.toLowerCase()).toBe(registry.aero.token.toLowerCase());expect(route.amountIn).toEqual({mode:0,value:100n*UNIT});expect(route.payerIsUser).toBe(true);expect(final.recipient.toLowerCase()).toBe(user);expect(final.minAmountOut>=p.minimumIaero!).toBe(true);expect(result.staked).toBe(100n*UNIT);expect(e.sent.find(w=>w.name==='stake')!.args[0]).toBe(100n*UNIT);expect(e.sent.filter(w=>w.name==='approve').at(-1)!.args).toEqual([registry.legacy.epochDistributor,maxUint256]);
   });
   it('allows liquid iAERO output without staking',async()=>{const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'iAERO',100),result=await runSweep(e.context,p);expect(result.iaero).toBe(100n*UNIT);expect(result.staked).toBe(0n);expect(e.sent.some(w=>w.name==='stake')).toBe(false);});
   it('leaves converted iAERO liquid when previous staking becomes paused',async()=>{
@@ -117,10 +123,10 @@ describe('sweep execution and ownership',()=>{
     const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'stake',100),original=vi.mocked(e.client.getTransactionReceipt).getMockImplementation()!;
     vi.mocked(e.client.getTransactionReceipt).mockImplementation(async(r:any)=>{const receipt=await original(r);return e.sent.find(w=>w.hash===r.hash)?.name==='execute'?{...receipt,logs:[]}:receipt;});await expect(runSweep(e.context,p)).rejects.toThrow('could not be reconciled');expect(e.sent.some(w=>w.name==='stake')).toBe(false);
   });
-  it('resets an insufficient nonzero allowance before approving the exact amount',async()=>{
-    const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'USDC',100);e.allowances.set(input.token.toLowerCase()+':'+registry.sweep.swapper.toLowerCase(),1n);await runSweep(e.context,p);expect(e.sent.filter(w=>w.name==='approve').map(w=>w.args[1])).toEqual([0n,UNIT]);
+  it('resets an insufficient nonzero allowance before approving unlimited',async()=>{
+    const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'USDC',100);e.allowances.set(input.token.toLowerCase()+':'+registry.sweep.swapper.toLowerCase(),1n);await runSweep(e.context,p);expect(e.sent.filter(w=>w.name==='approve').map(w=>w.args[1])).toEqual([0n,maxUint256]);
   });
-  it('uses existing AERO only when it is explicitly selected',async()=>{const e=env(),aero:SweepInput={token:registry.aero.token as Address,symbol:'AERO',decimals:18,amount:20n*UNIT},p=await buildSweepPreview(e.client,boot,user,[aero],'iAERO',100),result=await runSweep(e.context,p);expect(e.fetcher).not.toHaveBeenCalled();expect(e.sent.find(w=>w.name==='approve')!.args).toEqual([registry.sweep.metarouter,20n*UNIT]);expect(result.iaero).toBe(20n*UNIT);});
+  it('uses existing AERO only when it is explicitly selected',async()=>{const e=env(),aero:SweepInput={token:registry.aero.token as Address,symbol:'AERO',decimals:18,amount:20n*UNIT},p=await buildSweepPreview(e.client,boot,user,[aero],'iAERO',100),result=await runSweep(e.context,p);expect(e.fetcher).not.toHaveBeenCalled();expect(e.sent.find(w=>w.name==='approve')!.args).toEqual([registry.sweep.metarouter,maxUint256]);expect(result.iaero).toBe(20n*UNIT);});
   it('retains confirmed step hashes if later receipt reads fail, and never guesses the output',async()=>{
     const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'stake',100);e.setReceiptFailure();await expect(runSweep(e.context,p)).rejects.toThrow('Post-confirmation');expect(e.confirmed).toHaveBeenCalledTimes(2);expect(e.broadcast).toHaveBeenCalledTimes(2);expect(e.sent.some(w=>w.name==='execute'||w.name==='stake')).toBe(false);
   });
@@ -146,13 +152,13 @@ describe('independent swap checks and spam filtering',()=>{
     const p=await buildSweepPreview(e.client,boot,user,[rndr,input],'USDC',100);
     expect(p.inputs).toEqual([input]);expect(p.skipped[0].stage).toBe('simulation');expect(e.client.simulateBlocks).toHaveBeenCalledTimes(3);expect(e.sent).toHaveLength(0);expect(e.allowances.size).toBe(0);
   });
-  it('simulates an insufficient allowance reset, exact approval and exact swap without changing actual allowances',async()=>{
+  it('simulates an insufficient allowance reset, unlimited approval and exact swap without changing actual allowances',async()=>{
     const e=env();e.allowances.set(input.token.toLowerCase()+':'+registry.sweep.swapper.toLowerCase(),1n);
     await buildSweepPreview(e.client,boot,user,[input],'USDC',100);
     const parameters=vi.mocked(e.client.simulateBlocks).mock.calls[0][0],block=parameters.blocks[0];
     expect(parameters.validation).toBe(false);expect(block.stateOverrides).toBeUndefined();expect(block.blockOverrides).toBeUndefined();
     const calls=block.calls as any[];expect(calls).toHaveLength(3);expect(calls.every(c=>c.account===user)).toBe(true);
-    expect(calls.slice(0,2).map(c=>decodeFunctionData({abi:STAKING_ERC20_ABI,data:c.data}).args![1])).toEqual([0n,UNIT]);
+    expect(calls.slice(0,2).map(c=>decodeFunctionData({abi:STAKING_ERC20_ABI,data:c.data}).args![1])).toEqual([0n,maxUint256]);
     const swap=decodeFunctionData({abi:SWEEP_ABI,data:calls[2].data});if(swap.functionName!=='executePlanFromCallerAdvanced')throw Error('Wrong simulated function.');expect(swap.args[1].toLowerCase()).toBe(user);expect(swap.args[0][0].useAll).toBe(false);expect(swap.args[0][0].amountIn).toBe(UNIT);expect(swap.args[2].allowPartial).toBe(false);
     expect(e.sent).toHaveLength(0);expect([...e.allowances.values()]).toEqual([1n]);
   });
@@ -199,10 +205,10 @@ describe('independent swap checks and spam filtering',()=>{
     const e=env(),p=await buildSweepPreview(e.client,boot,user,[rndr,input],'USDC',100);e.simulationFailures.add(rndr.token.toLowerCase());
     const result=await runSweep(e.context,p);expect(result.swapped).toBe(1);expect(result.skipped[0].stage).toBe('simulation');expect(e.sent.some(t=>t.to.toLowerCase()===rndr.token.toLowerCase())).toBe(false);
   });
-  it.each(['quote','simulation'] as const)('skips a %s that fails after an exact approval and continues without trading that token',async stage=>{
+  it.each(['quote','simulation'] as const)('skips a %s that fails after an unlimited approval and continues without trading that token',async stage=>{
     const e=env(),p=await buildSweepPreview(e.client,boot,user,[rndr,input],'USDC',100),original=e.fetcher.getMockImplementation()!;
     const result=await runSweep(e.context,p,{onConfirmed:activity=>{
-      if(activity.title==='Approve exact (RNDR) amount'){
+      if(activity.title==='Approve unlimited (RNDR) allowance'){
         if(stage==='quote')e.fetcher.mockImplementation(async(url:any)=>new URL(String(url),'http://localhost').searchParams.get('sellToken')===rndr.token?{ok:false}:original(url));
         else e.simulationFailures.add(rndr.token.toLowerCase());
       }
@@ -233,7 +239,7 @@ describe('adaptive swap batches',()=>{
     expect(SWEEP_BATCH_LIMIT).toBe(10);expect(trades.map(t=>t.args[0].length)).toEqual([10,2]);expect(result.batches).toBe(2);expect(result.swapped).toBe(12);expect(result.outputAmount).toBe(1200000000n);
     expect(new Set(trades.flatMap(t=>t.args[0].map((q:any)=>q.tokenIn.toLowerCase()))).size).toBe(12);
     expect(trades.every(t=>BigInt(t.gas!)<=SWEEP_GAS_LIMIT&&t.args[2].allowPartial===false&&t.args[0].every((q:any)=>q.amountIn===UNIT&&!q.useAll))).toBe(true);
-    expect(e.sent.filter(t=>t.name==='approve').every(t=>t.args[1]===UNIT&&t.gas===undefined)).toBe(true);
+    expect(e.sent.filter(t=>t.name==='approve').every(t=>t.args[1]===maxUint256&&t.gas===undefined)).toBe(true);
   });
   it.each(['combined simulation','gas budget'])('splits a failing %s into two validated batches without weakening minimums',async reason=>{
     const e=env(),p=await buildSweepPreview(e.client,boot,user,inputs(4),'USDC',100);
@@ -300,8 +306,8 @@ describe('reviewed automatic gas and slippage retries',()=>{
 });
 
 describe('direct new AERO compounding',()=>{
- it('quotes every reward directly into new AERO and never approves USDC',async()=>{const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'stake',100),r=await runSweep(e.context,p);expect(p.outToken).toBe(registry.aero.token);expect(p.minimumOutput).toBe(99n*UNIT);expect(e.fetcher.mock.calls.every(([u])=>new URL(String(u),'http://localhost').searchParams.get('buyToken')===registry.aero.token)).toBe(true);const swap=e.sent.find(t=>t.name==='executePlanFromCallerAdvanced')!;expect(swap.args[0].every((step:any)=>step.outToken.toLowerCase()===registry.aero.token.toLowerCase())).toBe(true);expect(e.sent.some(t=>t.to.toLowerCase()===registry.legacy.USDC.toLowerCase())).toBe(false);expect(r.staked).toBe(100n*UNIT);expect(e.sent.find(t=>t.name==='approve'&&t.to.toLowerCase()===registry.aero.token.toLowerCase())!.args).toEqual([registry.sweep.metarouter,100n*UNIT]);});
- it('converts selected wallet USDC through the swapper into AERO',async()=>{const e=env(),usdc:SweepInput={token:registry.legacy.USDC as Address,symbol:'USDC',decimals:6,amount:20000000n},p=await buildSweepPreview(e.client,boot,user,[usdc],'iAERO',100);expect(p.existingOutput).toBe(0n);expect(p.quotes).toHaveLength(1);await runSweep(e.context,p);const trade=e.sent.find(t=>t.name==='executePlanFromCallerAdvanced')!;expect(trade.args[0][0].tokenIn.toLowerCase()).toBe(registry.legacy.USDC.toLowerCase());expect(trade.args[0][0].outToken.toLowerCase()).toBe(registry.aero.token.toLowerCase());expect(trade.args[0][0].amountIn).toBe(20000000n);expect(e.sent.find(t=>t.name==='approve'&&t.to.toLowerCase()===registry.legacy.USDC.toLowerCase())!.args).toEqual([getAddress(registry.sweep.swapper),20000000n]);});
+ it('quotes every reward directly into new AERO and never approves USDC',async()=>{const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'stake',100),r=await runSweep(e.context,p);expect(p.outToken).toBe(registry.aero.token);expect(p.minimumOutput).toBe(99n*UNIT);expect(e.fetcher.mock.calls.every(([u])=>new URL(String(u),'http://localhost').searchParams.get('buyToken')===registry.aero.token)).toBe(true);const swap=e.sent.find(t=>t.name==='executePlanFromCallerAdvanced')!;expect(swap.args[0].every((step:any)=>step.outToken.toLowerCase()===registry.aero.token.toLowerCase())).toBe(true);expect(e.sent.some(t=>t.to.toLowerCase()===registry.legacy.USDC.toLowerCase())).toBe(false);expect(r.staked).toBe(100n*UNIT);expect(e.sent.find(t=>t.name==='approve'&&t.to.toLowerCase()===registry.aero.token.toLowerCase())!.args).toEqual([registry.sweep.metarouter,maxUint256]);});
+ it('converts selected wallet USDC through the swapper into AERO',async()=>{const e=env(),usdc:SweepInput={token:registry.legacy.USDC as Address,symbol:'USDC',decimals:6,amount:20000000n},p=await buildSweepPreview(e.client,boot,user,[usdc],'iAERO',100);expect(p.existingOutput).toBe(0n);expect(p.quotes).toHaveLength(1);await runSweep(e.context,p);const trade=e.sent.find(t=>t.name==='executePlanFromCallerAdvanced')!;expect(trade.args[0][0].tokenIn.toLowerCase()).toBe(registry.legacy.USDC.toLowerCase());expect(trade.args[0][0].outToken.toLowerCase()).toBe(registry.aero.token.toLowerCase());expect(trade.args[0][0].amountIn).toBe(20000000n);expect(e.sent.find(t=>t.name==='approve'&&t.to.toLowerCase()===registry.legacy.USDC.toLowerCase())!.args).toEqual([getAddress(registry.sweep.swapper),maxUint256]);});
  it('rejects a forged preview output before requesting a signature',async()=>{const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'stake',100);await expect(runSweep(e.context,{...p,outToken:registry.legacy.USDC as Address})).rejects.toThrow('output token changed');expect(e.sent).toHaveLength(0);});
  it('rejects mixed review output currencies before any approval',async()=>{const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'stake',100);p.quotes[0].outToken=registry.legacy.USDC as Address;await expect(runSweep(e.context,p)).rejects.toThrow('reviewed selection');expect(e.sent).toHaveLength(0);});
  it('does not reconcile a USDC receipt as an AERO compound output',async()=>{const e=env(),p=await buildSweepPreview(e.client,boot,user,[input],'stake',100),q=p.quotes[0],log={address:registry.sweep.swapper,topics:encodeEventTopics({abi:SWEEP_ABI,eventName:'SwapExecuted',args:{tokenIn:input.token,outToken:registry.legacy.USDC as Address}}),data:encodeAbiParameters([{type:'uint8'},{type:'uint256'},{type:'uint256'}],[2,input.amount,100n*UNIT])};expect(()=>receiptOutput([log],boot,[q])).toThrow('reconciled');});

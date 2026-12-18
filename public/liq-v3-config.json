@@ -1,0 +1,34 @@
+{
+  "deployment": {
+    "version": 4,
+    "enabled": true,
+    "chainId": 8453,
+    "sourceSHA256": "2ee78ce27d8cf6cd43b67d04cf8aa4e3b2885fea094a02a8ae21cbf04bee4087",
+    "owner": "0x1039cb48254a3150fc604d4b9ea08f66f4739d37",
+    "core": "0xb72e2d351ad60b97542227ccf58cf9846d1866d1",
+    "converter": "0xa3181187893a54966e0d14ffbae63d7a16edd88a",
+    "router": "0x172e7bf5e0890427bb3bde203f2c6ce143564a4f",
+    "policy": "0xa25f83b92b85aa3b27e126db4ef3ae12b5814a5c",
+    "LIQ": "0x7ee8964160126081cebc443a42482e95e393e6a8",
+    "USDC": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "WETH": "0x4200000000000000000000000000000000000006",
+    "harvester": "0x77f90d2ddb15ffe28fa322ada351d11da3b8bfe5",
+    "codeHashes": {
+      "core": "0x08654a4c9e14aed6ab3c6ac69869251f378584cca4fdf6e0e66dfdd43a5c12eb",
+      "converter": "0x6488f49c5395c0b7d95b91f456bce6ef6147eb225efd031d2d93c74da68eec3a",
+      "router": "0xd0a06bc17da7b80d565623708f243d0e0c3dad20a9ff4f57305f4e6742753197",
+      "policy": "0x99bf6791f2687daa8c1a828889ae6bac0f84521636b4d0c4e9be18fd1b8be64a",
+      "LIQ": "0x9b19c0cef8b1e7180ecec6871610f3bfb910f13197ba9a5851f2ff9987a8d0ca",
+      "USDC": "0xa6705a10bb756b5dea144591118be77d7af0c3eee3bf2dfe2583dcb0364fefab",
+      "WETH": "0x8a3a1f6a9f9dce633117adee5b458245835a8645a8c8726a26382a4622508b1c",
+      "harvester": "0x10f1d6de845ffb5cef839a44b440daf6f805189d05321bb7e2ea239c60263035"
+    },
+    "route": {
+      "target": "0x0fef9e88a7b76bcdbf451780c6774fe32965ee98",
+      "selector": "0x3593564c",
+      "codeHash": "0x73b6a400a151c2609fdfdb73dc282e8273c84943feb37662176e2b7ade2a70d9"
+    }
+  },
+  "status": "OWNER_ACTIVATION_VERIFIED",
+  "deployBlock": "56471241"
+}

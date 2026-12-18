@@ -14,3 +14,4 @@
 @media(max-width:600px){.rift-native [data-slot=card-header],.rift-native [data-slot=card-content]{padding-left:1rem;padding-right:1rem}.rift-native .rift-button{width:100%}.rift-native button{white-space:normal}.rift-native [class*=text-xs]{line-height:1.5}}
 
 .rift-native label:has(input[type=checkbox]){min-height:44px;align-items:center}.rift-native input[type=checkbox]{min-height:0;width:1.125rem;height:1.125rem;align-self:center}
+@media(max-width:700px),(pointer:coarse){.rift-native a{display:inline-flex;align-items:center;min-height:44px;padding-block:10px;margin-block:-10px}}

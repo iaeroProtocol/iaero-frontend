@@ -3,7 +3,7 @@ import registry from '../config/base.registry.json';
 import {fetchBootstrap,type BaseClient} from '../src/live/client';
 import {accountReadScope} from '../src/live/account-read-client';
 import type {Bootstrap} from '../src/live/types';
-const boot={registry,snapshot:{independentProviders:2}} as unknown as Bootstrap;
+const boot={registry,snapshot:{independentProviders:2},metrics:{}} as unknown as Bootstrap;
 afterEach(()=>vi.unstubAllGlobals());
 it('shares only the in-flight bootstrap request and fetches again after it completes',async()=>{
  let release!:(response:Response)=>void;const held=new Promise<Response>(r=>release=r),fetcher=vi.fn().mockReturnValueOnce(held).mockResolvedValueOnce(Response.json(boot));vi.stubGlobal('fetch',fetcher);

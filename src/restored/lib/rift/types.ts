@@ -13,6 +13,7 @@ export type RiftOrderStatus =
   | 'refunded'
   | 'frozen';
 
+/** Normalized venue leg. The API’s terminal delivery step is displayed separately. */
 export interface RiftRouteStep {
   venue: string;
   execution?: { mode: string; chain?: number };

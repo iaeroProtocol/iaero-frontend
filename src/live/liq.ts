@@ -1,8 +1,9 @@
-import {ContractFunctionRevertedError,getAddress,isAddress,parseAbi,type Address} from 'viem';
+import {maxUint256,ContractFunctionRevertedError,getAddress,isAddress,parseAbi,type Address} from 'viem';
 import type {BaseClient,ExecutionContext} from './client';
 import type {Bootstrap} from './types';
 import {STAKING_ERC20_ABI} from '../protocol/streamingClient';
 import {accountReadClient} from './account-read-client';
+import {verifyLegacyRewardRecord} from './legacy-liq-preservation';
 export const LIQ_STAKING_ABI=parseAbi([
  'error ERC20InsufficientBalance(address sender,uint256 balance,uint256 needed)',
  'function LIQ() view returns(address)','function LOCK_PERIOD() view returns(uint256)',
@@ -96,10 +97,14 @@ export async function executeLiq(context:ExecutionContext,action:import('../doma
  const fresh=await readLiq(accountReadClient(client,boot),boot,user,{rewards:isClaim||!!action.rewardLegs?.length,additionalTokens:isClaim?tokens:(action.rewardLegs??[]).map(r=>r.token),metadata:false,stakeSummaryOnly:isClaim}),hashes:`0x${string}`[]=[];
  if(fresh.paused!==false)throw Error('LIQ staking is paused or its status is unavailable.');
  if(!isClaim&&(action.rewardLegs??[]).some(r=>!fresh.checkedRewardTokens?.includes(getAddress(r.token))))throw Error('A listed retired-token reward could not be checked. Refresh or claim it before changing your LIQ stake.');
- if(!isClaim&&fresh.rewards.some(r=>r.retired&&r.amount>(r.credit??0n)))throw Error('Claim the listed retired-token rewards before changing your LIQ stake.');
+ const retiredPending=fresh.rewards.filter(r=>r.retired&&r.amount>(r.credit??0n));
+ if(!isClaim&&retiredPending.length){
+  if(action.kind!=='liqWithdraw'||!action.legacyRewardRecord)throw Error('Claim the listed retired-token rewards or save their approved historical record before changing your LIQ stake.');
+  await verifyLegacyRewardRecord(client,user,address,action.legacyRewardRecord,retiredPending.map(r=>r.token));
+ }
  if(action.kind==='liqStake'){
   if(action.amount<=0n||fresh.wallet===undefined||action.amount>fresh.wallet||fresh.balance===undefined||fresh.total===undefined||fresh.maxUser===undefined||fresh.maxTotal===undefined||fresh.balance+action.amount>fresh.maxUser||fresh.total+action.amount>fresh.maxTotal)throw Error('The LIQ balance or staking caps changed. Refresh the amount.');
-  const allowance=await client.readContract({address:boot.registry.legacy.LIQ,abi:STAKING_ERC20_ABI,functionName:'allowance',args:[user,address]});if(allowance<action.amount)hashes.push(await send(boot.registry.legacy.LIQ,STAKING_ERC20_ABI,'approve',[address,action.amount]));
+  const allowance=await client.readContract({address:boot.registry.legacy.LIQ,abi:STAKING_ERC20_ABI,functionName:'allowance',args:[user,address]});if(allowance<action.amount)hashes.push(await send(boot.registry.legacy.LIQ,STAKING_ERC20_ABI,'approve',[address,maxUint256]));
   hashes.push(await send(address,LIQ_STAKING_ABI,'stake',[action.amount]));
  }else if(action.kind==='liqWithdraw'){
   if(action.amount<=0n||fresh.balance===undefined||action.amount>fresh.balance||fresh.unlockTime===undefined||fresh.timestamp<fresh.unlockTime)throw Error('LIQ is still locked, or the withdrawal balance changed.');hashes.push(await send(address,LIQ_STAKING_ABI,'unstake',[action.amount]));

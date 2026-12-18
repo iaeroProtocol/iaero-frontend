@@ -17,10 +17,11 @@ export function approvedSessionAccounts(provider:unknown,chainId:number):Address
 // sessions must not receive a request to switch to an unapproved chain.
 export async function selectApprovedSessionChain(provider:EIP1193Provider,chainId:number,expected?:Address):Promise<boolean>{
  const p=provider as SessionProvider;if(p.isWalletConnect!==true)return false;
+ const chainName=chainId===8453?'Base':chainId===1?'Ethereum':chainId===42161?'Arbitrum':'chain '+chainId;
  const accounts=approvedSessionAccounts(p,chainId),chosen=accounts[0],topic=p.session?.topic;
- if(!chosen)throw Error('Base is not approved for this account in the WalletConnect session. Reconnect WalletConnect and approve Base.');
- if(expected&&chosen.toLowerCase()!==expected.toLowerCase())throw Error('The approved Base account differs from this wallet. Reconnect and select the same Base account.');
- if(typeof p.signer?.setDefaultChain!=='function'||typeof topic!=='string'||!topic)throw Error('This WalletConnect session cannot select its approved Base network. Reconnect WalletConnect.');
+ if(!chosen)throw Error(`${chainName} is not approved for this account in the WalletConnect session. Reconnect WalletConnect and approve ${chainName}.`);
+ if(expected&&chosen.toLowerCase()!==expected.toLowerCase())throw Error(`The approved ${chainName} account differs from this wallet. Reconnect and select the same ${chainName} account.`);
+ if(typeof p.signer?.setDefaultChain!=='function'||typeof topic!=='string'||!topic)throw Error(`This WalletConnect session cannot select its approved ${chainName} network. Reconnect WalletConnect.`);
  const valid=async()=>{
   if(p.session?.topic!==topic||!approvedSessionAccounts(p,chainId).some(a=>a.toLowerCase()===chosen.toLowerCase()))throw Error('The WalletConnect account or session changed. Reconnect before continuing.');
   let chain:unknown,rows:unknown;try{[chain,rows]=await Promise.all([p.request({method:'eth_chainId'}),p.request({method:'eth_accounts'})]);}catch{return false;}
@@ -32,5 +33,5 @@ export async function selectApprovedSessionChain(provider:EIP1193Provider,chainI
  if(await valid())return true;
  await p.signer.setDefaultChain('eip155:'+chainId);
  for(let i=0;i<4;i++){if(await valid())return true;if(i<3)await new Promise(r=>setTimeout(r,250*(i+1)));}
- throw Error('WalletConnect has not selected its approved Base account yet. Reconnect and approve Base before continuing.');
+ throw Error(`WalletConnect has not selected its approved ${chainName} account yet. Reconnect and approve ${chainName} before continuing.`);
 }

@@ -1,0 +1,4526 @@
+{
+  "version": 1,
+  "enabled": true,
+  "chainId": 8453,
+  "distributor": "0xb81efc6be6622bf4086566210a6ad134cd0cdda4",
+  "funded": false,
+  "snapshotBlock": "56514073",
+  "snapshotBlockHash": "0xda76540822b6b0a43233d02a53b8cec1aff73cd2d10dc68a2913bb17ba1c8c05",
+  "cutoverTx": "0x62a406010caea833b0777da83211fd18454e1c4d0781416f69dc7051e009129b",
+  "ledgerSHA256": "32a2f8d5d6ac5175e88c200afe0b57c4d0b7eb3d5270564891aa1afe806e8803",
+  "coveredTokens": [
+    "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+    "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+    "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+    "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+    "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+    "0x78b3c724a2f663d11373c4a1978689271895256f",
+    "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+    "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+    "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+    "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee"
+  ],
+  "wallets": {
+    "0x010b23b2f2a5f6bc4ce0c68a5f65c248c1129831": {
+      "account": "0x010b23b2f2a5f6bc4ce0c68a5f65c248c1129831",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "446125",
+          "alreadyClaimedRaw": "12376836175177",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "1039369",
+          "alreadyClaimedRaw": "3444257704874110864178",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "125206",
+          "alreadyClaimedRaw": "39230687505489564",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "4210045",
+          "alreadyClaimedRaw": "76060872401757053",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "716324",
+          "alreadyClaimedRaw": "1848500847292945015647",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "219019",
+          "alreadyClaimedRaw": "6306797640998393698",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "10320226",
+          "alreadyClaimedRaw": "5580647436956464983",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "2021169",
+          "alreadyClaimedRaw": "2389976539248",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "2345884",
+          "alreadyClaimedRaw": "28483066385057461132879",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "1896146",
+          "alreadyClaimedRaw": "67890811093007348875355",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x0540d0265f5bfe408e4c95b356e39f9577e55f8e": {
+      "account": "0x0540d0265f5bfe408e4c95b356e39f9577e55f8e",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "769800012"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "29031799726333216"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2440024519178"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "641120439812"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "15581094967610018"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "53160274786891"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "16284042148772",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "25963567751166"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "15005751",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "15005738"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "240084967873221847"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3239689802378872124"
+        }
+      ]
+    },
+    "0x092c9e796839ede09806f0bf968c7f0fa19fd04b": {
+      "account": "0x092c9e796839ede09806f0bf968c7f0fa19fd04b",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x0c17e90b95a16ba2b41fbc4e7950e6eba13f85c6": {
+      "account": "0x0c17e90b95a16ba2b41fbc4e7950e6eba13f85c6",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "502519888920"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "18951749200093381763"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1592830384800477"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "418518793079419"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "10171226271623149644"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "34702643469098611"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "10630105114956515",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "16948829524799589"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "156725733186933108823"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2114846106667433862773"
+        }
+      ]
+    },
+    "0x1f931e234f5c80ebdf044537c777769e046f4a38": {
+      "account": "0x1f931e234f5c80ebdf044537c777769e046f4a38",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6742725658"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "254291319468174010"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "21372324842601"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5615613365855"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "136475769171093844"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "465634116598968"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "142632926767222",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "227416486879279"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2102919000559897368"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "28376642243341979890"
+        }
+      ]
+    },
+    "0x23f3441a56c1d26fbc3d746da6bcc8e3c3645234": {
+      "account": "0x23f3441a56c1d26fbc3d746da6bcc8e3c3645234",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x24bb3844394a7cf254b470260d73b881b9b4d476": {
+      "account": "0x24bb3844394a7cf254b470260d73b881b9b4d476",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2012845519"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "75911310797818696"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6380088777673"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1676378778589"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "40740889431795516"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "139001583762814"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "42578930560719",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "67888607649470"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "39236501",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "39236468"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "627765580704849420"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "8471024938004000355"
+        }
+      ]
+    },
+    "0x34cd9c033d5fcd507d701664805d5bafc2ee3be0": {
+      "account": "0x34cd9c033d5fcd507d701664805d5bafc2ee3be0",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x380c0a2383259d6f1a3541cfd749d3cfa5366a5b": {
+      "account": "0x380c0a2383259d6f1a3541cfd749d3cfa5366a5b",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6602786015"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "249013715351763500"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "20928760076795"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5499065996965"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "133643328477978480"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "455970269104515"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "139672699406662",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "222696647484825"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2059274671697064070"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "27787708715345113310"
+        }
+      ]
+    },
+    "0x3d616b4883a3ea7cb0cc768d55763e2141cc1a7a": {
+      "account": "0x3d616b4883a3ea7cb0cc768d55763e2141cc1a7a",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "8337249207"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "314426273414316300"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "26426464216371"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6943596766317"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "168749635660253424"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "575747533824507"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "176362841340353",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "281196065331585"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2600218466053307766"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "35087166527137262478"
+        }
+      ]
+    },
+    "0x3e036bc3dc4307fe683dfdc53c181c4fc844fb03": {
+      "account": "0x3e036bc3dc4307fe683dfdc53c181c4fc844fb03",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x420c0ec42cb312656c340feb2396d83a1af544ae": {
+      "account": "0x420c0ec42cb312656c340feb2396d83a1af544ae",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "904",
+          "alreadyClaimedRaw": "1068193230",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x434005d6cc078aa5d5e34b03dd5dade49e4b1641": {
+      "account": "0x434005d6cc078aa5d5e34b03dd5dade49e4b1641",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "947291709450",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x4408e04e4d8aeb7edbc0bc0ae66028762fdf29e5": {
+      "account": "0x4408e04e4d8aeb7edbc0bc0ae66028762fdf29e5",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x44a1670350c1e23b0347f614e7b4ad8f8d2e582a": {
+      "account": "0x44a1670350c1e23b0347f614e7b4ad8f8d2e582a",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "164556506041"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6205990450328982338"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "521592495378573"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "137049282665754"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3330696942186080646"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "11363820389166833"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "3480962634788790",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5550109019733222"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "51321827510999481443"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "692533158988240142452"
+        }
+      ]
+    },
+    "0x466ef83a382775b4fd65685099584753676dda0f": {
+      "account": "0x466ef83a382775b4fd65685099584753676dda0f",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "10066684675"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "379649218780255642"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "31908232050473"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "8383940245297"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "203754179484388391"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "695177597780162"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "339069816842369",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3139594215761823157"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "42365465253877478412"
+        }
+      ]
+    },
+    "0x478e169b3f828806fb655a4ea46d40eade7b1d61": {
+      "account": "0x478e169b3f828806fb655a4ea46d40eade7b1d61",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "19341036"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "729416838562260"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "61305016828"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "16107993605"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "391471184692134"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1335638849043"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "409132559990",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "652328263675"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "206",
+          "alreadyClaimedRaw": "243578147",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6032075858306619"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "81396410689281567"
+        }
+      ]
+    },
+    "0x4a4cd5c752d175722b85d16682619d660e5a34ab": {
+      "account": "0x4a4cd5c752d175722b85d16682619d660e5a34ab",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1586935271"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "59848774004618621"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5030086918158"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1321663578345"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "32120276395237126"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "109589391692388"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "33569395202171",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "53523643499225"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "30934211",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "30934185"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "494932836393101831"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6678589155868691934"
+        }
+      ]
+    },
+    "0x4f793c73354e868ecc5af9b78d52493d83ac5369": {
+      "account": "0x4f793c73354e868ecc5af9b78d52493d83ac5369",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "335066753"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "12636516898447700"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1062056481509"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "279057080443"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6781900251121296"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "23138789775453"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "7087868328099",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "11301023902215"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "6531473",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6531468"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "104500505727910714"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1410122531823483362"
+        }
+      ]
+    },
+    "0x5332fe451c2fdf4afa129d3725669e582c825837": {
+      "account": "0x5332fe451c2fdf4afa129d3725669e582c825837",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "599178193"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "22597065512518240"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1899206884580"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "499019720321"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "12127633390240435"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "41377600539633"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "12674776304365",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "20208889801608"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "11679811",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "11679801"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "186871492595793276"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2521630880437287894"
+        }
+      ]
+    },
+    "0x5d591090591399ade1a488ff2f3e73a15ea24a4d": {
+      "account": "0x5d591090591399ade1a488ff2f3e73a15ea24a4d",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5188916947"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "195691861705795970"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "16447238726736"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "4321538920331"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "105025989100522111"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "358332354173773"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "109764277593114",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "175010125367522"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "101147826",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "101147740"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1618317664546007737"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "21837465632616396133"
+        }
+      ]
+    },
+    "0x61011b4eb2fc97c0614159be99f315a661bc3cc6": {
+      "account": "0x61011b4eb2fc97c0614159be99f315a661bc3cc6",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5893232891"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "222254032507991900"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "18679699292423"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "4908121591321"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "119281657357956912"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "406970478991791"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "124663095888334",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "198765067456605"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1837979483096782558"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "24801566883248325014"
+        }
+      ]
+    },
+    "0x6b98bec15469c7a8b737800c68d645c8c2bfee33": {
+      "account": "0x6b98bec15469c7a8b737800c68d645c8c2bfee33",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "12680413584397",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "2",
+          "alreadyClaimedRaw": "3102447",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x73b70af105a5f6b2d5c61935f5a1b680e16798ac": {
+      "account": "0x73b70af105a5f6b2d5c61935f5a1b680e16798ac",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "637953435537827003",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "311811",
+          "alreadyClaimedRaw": "368707515863",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x747276019e3340104c96397bf6537ad01f93d7df": {
+      "account": "0x747276019e3340104c96397bf6537ad01f93d7df",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "987922",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x75efbfeb559ac71cb2cf63e851c9e767e6284420": {
+      "account": "0x75efbfeb559ac71cb2cf63e851c9e767e6284420",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5256745369"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "198249904228199719"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "16662233543957"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "4378029160774"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "106398866560702618"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "363016398728000"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "111199092955780",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "177297820617795"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1639471969914564638"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "22122920353026512944"
+        }
+      ]
+    },
+    "0x86d032bf41d3517925648780c21466c9f1727694": {
+      "account": "0x86d032bf41d3517925648780c21466c9f1727694",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1142183431"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "43075656133237895"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3620363123732"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "951256341863"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "23118301150145829"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "78876051028676"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "356223782760730933"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "4806858865833580048"
+        }
+      ]
+    },
+    "0x87acac58a3d3966be2b8238bd000576c8b3cae0c": {
+      "account": "0x87acac58a3d3966be2b8238bd000576c8b3cae0c",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "10315971213"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "389050669433198966"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "32698392161981"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "8591556109085"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "208799849984930609"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "712392641450105"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3217341616861667453"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "43414583258789933878"
+        }
+      ]
+    },
+    "0x8b73c824aae50f3c9265e84c003fcf654cb6a192": {
+      "account": "0x8b73c824aae50f3c9265e84c003fcf654cb6a192",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x8b7f96d2301350b4788eb3a9c8e202b022b5f01d": {
+      "account": "0x8b7f96d2301350b4788eb3a9c8e202b022b5f01d",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "221588482376296035",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "108305",
+          "alreadyClaimedRaw": "128067871932",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x91453c36dc7554b971413054d886ed1b9300e86a": {
+      "account": "0x91453c36dc7554b971413054d886ed1b9300e86a",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "637953435537827003",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "311811",
+          "alreadyClaimedRaw": "368707515863",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x9402cec8e19cfbdc3fab9898f49ff91351d47a98": {
+      "account": "0x9402cec8e19cfbdc3fab9898f49ff91351d47a98",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "7",
+          "alreadyClaimedRaw": "81756278010659558",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0x968253a18819bfd250677cc966559dad57932719": {
+      "account": "0x968253a18819bfd250677cc966559dad57932719",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "18724318550"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "706158297266195000"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "59350215143150"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "15594366260050"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "378988543445013600"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1293050016863550"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "396086759511432",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "631527806300250"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5839734143618539900"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "78800965013665246700"
+        }
+      ]
+    },
+    "0xa1dbd1973af714c1a45a83d989b3ce889c9070f1": {
+      "account": "0xa1dbd1973af714c1a45a83d989b3ce889c9070f1",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "706158297266195",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "706158297266195"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "15594366260",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "15594366260"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "378988543445013",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "378988543445013"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "1293050016863",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1293050016863"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "631527806301",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "631527806300"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "364994",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "364993"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "5839734143618540",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5839734143618539"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "3747962110944637",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3747962110944637"
+        }
+      ]
+    },
+    "0xa37de6fd5487111e225a2fcb4914c8efd8b8bad2": {
+      "account": "0xa37de6fd5487111e225a2fcb4914c8efd8b8bad2",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "7"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "58",
+          "alreadyClaimedRaw": "69348822",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "61"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "829"
+        }
+      ]
+    },
+    "0xa6f56655b8f812e0605f306fb67c8e485f15be62": {
+      "account": "0xa6f56655b8f812e0605f306fb67c8e485f15be62",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "91221492"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3440275459861042"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "289143510010"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "75972930947"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1846363613696757"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6299505732086"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "1929663028811",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3076689210685"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "2",
+          "alreadyClaimedRaw": "1778183",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "28450128171233850"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "383904044177346495"
+        }
+      ]
+    },
+    "0xa9e0ab6697f239cd274fd772f31bd819efcf3e50": {
+      "account": "0xa9e0ab6697f239cd274fd772f31bd819efcf3e50",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "792173519022",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "792173519021"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "729988",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "729987"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0xad0a29323540f426e641e6886656e8eeac774a97": {
+      "account": "0xad0a29323540f426e641e6886656e8eeac774a97",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3547765620"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "133798414218858000"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "11245303921860"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2954722028220"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "71808355600107840"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "244998950563620"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "75048017591639",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "119657900141100"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1106475943001407560"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "14930709160483941480"
+        }
+      ]
+    },
+    "0xb5b4d5c284616744522bc46b5dc88b2fc086124c": {
+      "account": "0xb5b4d5c284616744522bc46b5dc88b2fc086124c",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0xb6f4a5e7de61cac0a853dbf7db2b23abe84b95e6": {
+      "account": "0xb6f4a5e7de61cac0a853dbf7db2b23abe84b95e6",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2855195652"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "107679224481014598"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "9050074415519"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2377921879068"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "57790431130436536"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "197171970604975"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "60397668987965",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "96299122567659"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "890477455542954069"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "12016040643969701542"
+        }
+      ]
+    },
+    "0xb96cb8a8ec910d23421cdc9d7a066ebdd4fa9e78": {
+      "account": "0xb96cb8a8ec910d23421cdc9d7a066ebdd4fa9e78",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5538456329"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "208874191086106100"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "17555168900237"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "4612649388499"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "112100821797946128"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "382470583935429"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "117158294129170",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "186799277442495"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1727331888796641802"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "23308495967199930866"
+        }
+      ]
+    },
+    "0xbc233965708251f4ec7a48fe7062e02364133279": {
+      "account": "0xbc233965708251f4ec7a48fe7062e02364133279",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "29564713500000"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1114986785157150000000"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "93710866015500000"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "24622683568500000"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "598402963334232000000"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2041657921363500000"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "625400146596998086",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "997149167842500000"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "487373",
+          "alreadyClaimedRaw": "576306000000",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "9220632858345063000000"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "124422576337366179000000"
+        }
+      ]
+    },
+    "0xc40b5d474802d7741dd0a68a0c41923f8c19ffaf": {
+      "account": "0xc40b5d474802d7741dd0a68a0c41923f8c19ffaf",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1399396439"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "52776041164105100"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "4435647658067"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1165473688909"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "28324406931153648"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "96638474944539"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "29602273605591",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "47198393944545"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "436443288628332982"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5889335279968665806"
+        }
+      ]
+    },
+    "0xc789e3456223918db57f83df274a50f19161c4e8": {
+      "account": "0xc789e3456223918db57f83df274a50f19161c4e8",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1257623078"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "47429281288099574"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3986270584699"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1047399126684"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "25454850989656703"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "86847995990174"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "26603256527732",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "42416707531767"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "392227060727991594"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5292684586269098438"
+        }
+      ]
+    },
+    "0xc7908ee22909986a2ffddfc44bd3bae6cb1b5678": {
+      "account": "0xc7908ee22909986a2ffddfc44bd3bae6cb1b5678",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5912942700"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "222997357031430000"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "18742173203100"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "4924536713700"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "119680592666846400"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "408331584272700"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "125080029319399",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "199429833568500"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1844126571669012600"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "24884515267473235800"
+        }
+      ]
+    },
+    "0xc7db4968cde1c5edf36813b37307095ebc005844": {
+      "account": "0xc7db4968cde1c5edf36813b37307095ebc005844",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "243423840578"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "9180348236337663843"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "771577201634562"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "202733173774897"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "4927006904651672019"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "16810181920633712"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "5149290744291518",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "8210121165766322"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "75918945162291362129"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1024444948088184223704"
+        }
+      ]
+    },
+    "0xc89cc8d5e890dcd518d5158acdc5437fb15fcc74": {
+      "account": "0xc89cc8d5e890dcd518d5158acdc5437fb15fcc74",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6168318452"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "232628452865773231"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "19551634214951"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5137223920673"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "124849511585122791"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "425967132391619"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "130482146032234",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "208043064975788"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "120239350",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "120239248"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1923773075012546855"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "25959259625534989895"
+        }
+      ]
+    },
+    "0xcd893160c854a8e4efa1bc648e9719d2cee64e66": {
+      "account": "0xcd893160c854a8e4efa1bc648e9719d2cee64e66",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "74"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "39"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "614"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "8294"
+        }
+      ]
+    },
+    "0xd2a3771ab40ae10dc3297156444c08cf0d424170": {
+      "account": "0xd2a3771ab40ae10dc3297156444c08cf0d424170",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "374486371"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "14123165945323900"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1187004302863"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "311887325201"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "7579770868900272"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "25861000337271"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "7921735190228",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "12630556126005"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "116794682872370798"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1576019300273304934"
+        }
+      ]
+    },
+    "0xdf9139cdb1c013cb608be20cf2633093d0f75043": {
+      "account": "0xdf9139cdb1c013cb608be20cf2633093d0f75043",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "4690934542"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "176911236578267800"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "14868790741126"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "3906799126202"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "94946603515698144"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "323943056856342"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "99230156593390",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "158214334631010"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1463007080190749996"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "19741715445528767068"
+        }
+      ]
+    },
+    "0xe21637e1425af7da998a3e8f0ac0bad4a37eb287": {
+      "account": "0xe21637e1425af7da998a3e8f0ac0bad4a37eb287",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "9236607791"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "348344171418796803"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "29277148760562"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "7692618800470"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "186953053804880761"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "637854767792384"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "195387513799834",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "311529343017353"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "180049672",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "180049520"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2880710117604164582"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "38872101299319941643"
+        }
+      ]
+    },
+    "0xe3746a571427d2767151ae285f3cfdd648a2a71d": {
+      "account": "0xe3746a571427d2767151ae285f3cfdd648a2a71d",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "7256618027"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "273671963907750658"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "23001202420837"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6043603618065"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "146877179500217333"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "501122112302536"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "153503600783279",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "244748883758271"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2263191578956668366"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "30539349231757728277"
+        }
+      ]
+    },
+    "0xe6e7d3c6379ad80de02f26ccc72605d0f70d5201": {
+      "account": "0xe6e7d3c6379ad80de02f26ccc72605d0f70d5201",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "47194",
+          "alreadyClaimedRaw": "1309309707911",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "14903",
+          "alreadyClaimedRaw": "49385994684661743562",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "13245",
+          "alreadyClaimedRaw": "4150100984771872",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "60366",
+          "alreadyClaimedRaw": "1090609983924302",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "10271",
+          "alreadyClaimedRaw": "26505000740744166675",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "3140",
+          "alreadyClaimedRaw": "90430943751628529",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "91426",
+          "alreadyClaimedRaw": "44583558684782859",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "21587",
+          "alreadyClaimedRaw": "25526262222",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "33637",
+          "alreadyClaimedRaw": "408408540256614161294",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "74150",
+          "alreadyClaimedRaw": "5510246310209586398578",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0xe6ea01fc10f5a8c24bfb5f47aabc1594f7c1a929": {
+      "account": "0xe6ea01fc10f5a8c24bfb5f47aabc1594f7c1a929",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "43"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "580"
+        }
+      ]
+    },
+    "0xed64d9551ed70ec343c470b57676915238d66b3d": {
+      "account": "0xed64d9551ed70ec343c470b57676915238d66b3d",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "10",
+          "alreadyClaimedRaw": "12774783",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0xedb8ab6e0ada48714c253e33848c49f035770e86": {
+      "account": "0xedb8ab6e0ada48714c253e33848c49f035770e86",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0xf23b1c48732b54bf219edcb61a92c869fec941da": {
+      "account": "0xf23b1c48732b54bf219edcb61a92c869fec941da",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "5184924429"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "195541290156867230"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "16434583697604"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "4318213790695"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "104945178760639846"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "358056641851713"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "109679821463206",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "174875467005007"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1617072479410124207"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "21820663191286850650"
+        }
+      ]
+    },
+    "0xf27f0a2799f94ab7b8bd818e21170bffdd9555de": {
+      "account": "0xf27f0a2799f94ab7b8bd818e21170bffdd9555de",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        }
+      ]
+    },
+    "0xf629f0656e17b37992ba1627f463285b5368e056": {
+      "account": "0xf629f0656e17b37992ba1627f463285b5368e056",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "31",
+          "alreadyClaimedRaw": "36835340",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "12"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "165"
+        }
+      ]
+    },
+    "0xfe79f9fedb1f261c6fce55f599bdbccfde7a02d9": {
+      "account": "0xfe79f9fedb1f261c6fce55f599bdbccfde7a02d9",
+      "rewards": [
+        {
+          "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+          "symbol": "weETH",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "2150131913"
+        },
+        {
+          "token": "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90",
+          "symbol": "MODE",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "81088851761751134"
+        },
+        {
+          "token": "0x39d5313c3750140e5042887413ba8aa6145a9bd2",
+          "symbol": "EMP",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "6815243574142"
+        },
+        {
+          "token": "0x4621b7a9c75199271f773ebd9a499dbd165c3191",
+          "symbol": "DOLA",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "1790716414258"
+        },
+        {
+          "token": "0x616b416f777e3dc904a44aa259a475bf26d06ef9",
+          "symbol": "BLAI",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "43519627168283459"
+        },
+        {
+          "token": "0x78b3c724a2f663d11373c4a1978689271895256f",
+          "symbol": "TKN",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "148482205114490"
+        },
+        {
+          "token": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
+          "symbol": "Anon",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xd02f50e1017f493ffffa70c8fcf09e349e11d6c9",
+          "symbol": "DeprecatedDGLD",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "0"
+        },
+        {
+          "token": "0xeec468333ccc16d4bf1cef497a56cf8c0aae4ca3",
+          "symbol": "ANZ",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "670582414924758444"
+        },
+        {
+          "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+          "symbol": "TOWER",
+          "fairUnpaidFloorRaw": "0",
+          "alreadyClaimedRaw": "0",
+          "currentLegacyPendingRaw": "9048792311035177689"
+        }
+      ]
+    }
+  },
+  "status": "HISTORICAL_RECORD_UNFUNDED_RECHECK_PAYMENTS_BEFORE_SETTLEMENT"
+}

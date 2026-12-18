@@ -86,9 +86,26 @@ export function sameSourceAsset(riftFrom: string, asked: string, names: Readonly
 /** The asset asked for, when the response's `from` should be checked against it. */
 export interface SourceCheck { fromAsset: string; names: Readonly<Record<string, string>> }
 
-function parseRoute(v: unknown): RiftRouteStep[] {
+function parseRoute(v: unknown, estimatedOut: string): RiftRouteStep[] {
   if (!Array.isArray(v) || v.length === 0) throw new Error('Rift quote has no route');
-  return v.map((s, i) => {
+  // Current Rift routes end with a transfer to the recipient, not another venue.
+  // Keep only venue legs in our stored route: estimateRoute already adds delivery.
+  const venues = v.filter((s, i) => {
+    const o = obj(s, `route step ${i + 1}`);
+    if (o.type === 'delivery') {
+      if (i !== v.length - 1 || i === 0) throw new Error('Rift delivery must follow the venue steps and end the route');
+      for (const key of ['amount_in', 'execution_cost', 'amount_out', ...(o.integrator_fee === undefined ? [] : ['integrator_fee'])]) {
+        const amount = str(o, key, 'delivery step');
+        if (!/^\d+(\.\d+)?$/.test(amount)) throw new Error(`Rift delivery step has an invalid ${key}`);
+      }
+      if (!sameAmount(str(o, 'amount_out', 'delivery step'), estimatedOut)) throw new Error('Rift delivery does not match the quoted output');
+      return false;
+    }
+    // Untyped venue legs are the legacy API shape, retained for existing quotes.
+    if (o.type !== undefined && o.type !== 'venue') throw new Error('Rift returned an unknown route step type');
+    return true;
+  });
+  return venues.map((s, i) => {
     const o = obj(s, `route step ${i + 1}`);
     // Only what it should be: a mode name and a chain id (a whole number), never an arbitrary object from Rift.
     const ex = o.execution && typeof o.execution === 'object' ? (o.execution as { mode?: unknown; chain?: unknown }) : undefined;
@@ -110,7 +127,7 @@ export function parseQuote(json: unknown, expect: QuoteExpectation): RiftQuote {
   const q: RiftQuote = {
     id: str(o, 'id', 'quote'), from: str(o, 'from', 'quote'), to: str(o, 'to', 'quote'),
     from_amount: str(o, 'from_amount', 'quote'), estimated_amount_out: str(o, 'estimated_amount_out', 'quote'),
-    expires_at: str(o, 'expires_at', 'quote'), route: parseRoute(o.route),
+    expires_at: str(o, 'expires_at', 'quote'), route: parseRoute(o.route, str(o, 'estimated_amount_out', 'quote')),
     delivery: o.delivery && typeof o.delivery === 'object' ? (o.delivery as RiftQuote['delivery']) : undefined,
   };
   if (!isUuid(q.id)) throw new Error('Rift quote id is not a UUID');

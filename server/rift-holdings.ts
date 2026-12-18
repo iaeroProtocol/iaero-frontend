@@ -81,6 +81,8 @@ const GET_ETH_BALANCE = [{
 /** `warnings`: a source failed (the answer may be incomplete). `notes`: a deliberate limit was reached. */
 interface Report { warnings: string[]; notes: string[] }
 
+const MAX_JSON_BYTES = 2_000_000;
+
 /** JSON from a GET (or a POST with `body`), with a timeout that never runs past `until`. No fetch `cache`
  *  option: Workers with an older compatibility date reject it. */
 async function getJson(url: string, { body, until = Infinity, timeout = SOURCE_TIMEOUT_MS }: { body?: unknown; until?: number; timeout?: number } = {}): Promise<unknown> {
@@ -91,12 +93,33 @@ async function getJson(url: string, { body, until = Infinity, timeout = SOURCE_T
   try {
     const res = await fetch(url, {
       signal: controller.signal,
+      redirect: 'manual',
       ...(body === undefined
         ? { headers: { accept: 'application/json' } }
         : { method: 'POST', headers: { accept: 'application/json', 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
+    if (res.status >= 300 && res.status < 400) { await res.body?.cancel(); throw new Error('redirect refused'); }
+    if (!res.ok) { await res.body?.cancel(); throw new Error(`HTTP ${res.status}`); }
+    const length = Number(res.headers?.get?.('content-length') ?? 0);
+    if (Number.isFinite(length) && length > MAX_JSON_BYTES) { await res.body?.cancel(); throw new Error('response too large'); }
+    const reader = res.body?.getReader();
+    if (!reader) return await res.json();
+    const decoder = new TextDecoder();
+    let size = 0;
+    let text = '';
+    try {
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        size += chunk.value.byteLength;
+        if (size > MAX_JSON_BYTES) { await reader.cancel(); throw new Error('response too large'); }
+        text += decoder.decode(chunk.value, { stream: true });
+      }
+      text += decoder.decode();
+    } finally {
+      reader.releaseLock();
+    }
+    return JSON.parse(text);
   } finally {
     clearTimeout(timer);
   }
@@ -347,10 +370,11 @@ export async function GET(request: NextRequest) {
   const owner = address.toLowerCase() as Address;
   const now = Date.now();
   const ip = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-  if (limiter.over(rateKey(ip), now)) {
+  const caller = rateKey(ip);
+  if (limiter.over(caller, now)) {
     return NextResponse.json({ error: 'Too many requests. Try again in a minute.' }, { status: 429, headers: { 'retry-after': '60', 'cache-control': 'no-store' } });
   }
-  const fresh = request.nextUrl.searchParams.get('fresh') === '1' && freshAllowed(owner, now);
+  const fresh = request.nextUrl.searchParams.get('fresh') === '1' && freshAllowed(caller, now);
 
   const key = cacheKey('rift-holdings', owner);
   if (!fresh) {

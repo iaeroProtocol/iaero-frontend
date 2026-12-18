@@ -1,3 +1,4 @@
+import {MULTICALL_BATCH_BYTES} from './read-concurrency';
 import {createPublicClient,custom} from 'viem';
 import {base} from 'viem/chains';
 import type {BaseClient} from './client';
@@ -10,7 +11,7 @@ export function accountReadClient(client:BaseClient,boot:Bootstrap):BaseClient{
  return createPublicClient({
   chain:{...base,contracts:{...base.contracts,multicall3:{address:boot.registry.sweep.multicall3}}},
   transport:custom({request:request=>client.request(request as any)},{retryCount:0}),
-  batch:{multicall:{batchSize:16384,wait:0}},ccipRead:false,
+  batch:{multicall:{batchSize:MULTICALL_BATCH_BYTES,wait:0}},ccipRead:false,
  }) as unknown as BaseClient;
 }
 

@@ -1,14 +1,23 @@
 import yieldPolicy from '../../config/protocol-yield.json' with {type:'json'};
 import type {PriceProof} from '../../server/yield-prices.ts';
 import {validYieldPrice,yieldPriceObservedAt,type YieldPrice} from './yield-price.ts';
+import {validateRealisedYield,type RealisedYield} from './realised-yield.ts';
 export const WEEK=604800;
 export type YieldClaim={id:string;chainId:number;block:string;blockHash:string;timestamp:number;transactionHash:string;logIndex:number;manager:string;recipient:string;token:string;amount:string;decimals:number|null;symbol:string;kind:'fees'|'incentive';programId:string|null;recipientRecognised?:boolean;valueUsdcWad:string|null;valuation:'exact-usdc'|'unpriced';providers:number};
 export type YieldAssessment={id:string;claimId:string;decimals:number|null;symbol:string;recipientRecognised:boolean;providers:number;valueUsdcWad:string|null;recordedAt:number};
 export type YieldValuation={id:string;claimId:string;valueUsdcWad:string;recordedAt:number;proof:PriceProof};
 export type YieldAsset={chainId:number;token:string;amount:string;decimals:number|null;symbol:string;valueUsdcWad:string|null;price?:YieldPrice};
-export type ChainCursor={block:string;hash:string;timestamp:number;fromBlock:string;providers:number;complete:boolean;auditBlock?:string;gauges:string[]};
-export type YieldSnapshot={id:string;timestamp:number;recordedAt:number;backingAero:string;tvlUsdcWad:string|null;assets:YieldAsset[];prices?:YieldAsset[];pendingComplete:boolean;observedComplete?:boolean;observationProviders?:Record<string,number>;chains:number[];errors:string[]};
-export type AnnualisedYield={windowStart:number|null;windowEnd:number;windowSeconds:number|null;provisional:boolean;qualification:'verified'|'provisional'|'unavailable';unverifiedChainIds:number[];earnedApy:number|null;receivedApy:number|null;earnedIncomeUsdcWad:string|null;receivedIncomeUsdcWad:string|null;capitalUsdcWad:string|null;earnedUnavailableReason:string|null;receivedUnavailableReason:string|null;earnedPriceObservedAt?:number|null};
+export type ChainCursor={block:string;hash:string;timestamp:number;fromBlock:string;providers:number;complete:boolean;auditBlock?:string;gauges:string[];historicalPriceCursor?:string;realised?:RealisedYield};
+// The iAERO market at one Base block, stored with each window-END observation
+// the recorder makes from this build on. Older observations have no such record.
+export type YieldIaeroMarket={block:string;observedAt:number;aeroPriceUsdcWad:string|null;iaeroPegWad:string|null;iaeroPriceUsdcWad:string|null;iaeroTotalSupply:string|null;iaeroDecimals:number|null;xiaeroTotalStaked:string|null;xiaeroCore:string|null;stakersBps:number|null;errors:string[]};
+export type YieldSnapshot={id:string;timestamp:number;recordedAt:number;backingAero:string;tvlUsdcWad:string|null;assets:YieldAsset[];prices?:YieldAsset[];pendingComplete:boolean;observedComplete?:boolean;observationProviders?:Record<string,number>;chains:number[];errors:string[];iaeroMarket?:YieldIaeroMarket};
+/** Every APY in a report is on this capital: iAERO supply (gross) or staked xiAERO (stakers, net) × the iAERO price at the window-end block. */
+export const CAPITAL_BASIS='iaero-market-value-at-window-end' as const;
+export type CapitalBasis=typeof CAPITAL_BASIS;
+// New optional fields; reports from 930e5f7 and earlier omit them.
+export type IaeroBasisYield={capitalBasis?:CapitalBasis|null;grossApy?:number|null;grossApr?:number|null;stakersNetApy?:number|null;stakersNetApr?:number|null;stakersNetIncomeUsdcWad?:string|null;stakersCapitalUsdcWad?:string|null;stakersBps?:number|null;iaeroPriceUsdcWad?:string|null;iaeroPriceObservedAt?:number|null;iaeroPriceBlock?:string|null;iaeroTotalSupply?:string|null;iaeroDecimals?:number|null;xiaeroTotalStaked?:string|null;stakersNetUnavailableReason?:string|null};
+export type AnnualisedYield={windowStart:number|null;windowEnd:number;windowSeconds:number|null;provisional:boolean;qualification:'verified'|'provisional'|'unavailable';unverifiedChainIds:number[];earnedApy:number|null;receivedApy:number|null;earnedIncomeUsdcWad:string|null;receivedIncomeUsdcWad:string|null;capitalUsdcWad:string|null;earnedUnavailableReason:string|null;receivedUnavailableReason:string|null;earnedPriceObservedAt?:number|null}&IaeroBasisYield;
 export type YieldLedger={version:1;position:string;claims:YieldClaim[];snapshots:YieldSnapshot[];valuations?:YieldValuation[];assessments?:YieldAssessment[];cursors:Record<string,ChainCursor>};
 export const blankLedger=(position:string):YieldLedger=>({version:1,position,claims:[],snapshots:[],valuations:[],assessments:[],cursors:{}});
 const uint=(s:unknown)=>typeof s==='string'&&/^\d+$/.test(s)&&BigInt(s)<2n**256n;
@@ -23,13 +32,27 @@ export function validateLedger(value:unknown,position:string):asserts value is Y
     if(x.observationProviders!==undefined){
       if(!x.observationProviders||typeof x.observationProviders!=='object'||Array.isArray(x.observationProviders)||Object.entries(x.observationProviders).some(([id,n])=>!/^\d+$/.test(id)||!x.chains.includes(Number(id))||!Number.isSafeInteger(n)||n<1||n>2)||x.observedComplete&&x.chains.some(id=>!(x.observationProviders![id]>=1))||x.pendingComplete&&x.chains.some(id=>x.observationProviders![id]!==2))throw Error('yield_snapshot_provenance_invalid');
     }else if(x.observedComplete&&!x.pendingComplete)throw Error('yield_snapshot_provenance_invalid');
+    if(x.iaeroMarket!==undefined&&!validIaeroMarket(x.iaeroMarket,x))throw Error('yield_snapshot_market_invalid');
   }
-  for(const c of Object.values(s.cursors))if(!c||!uint(c.block)||!uint(c.fromBlock)||!/^0x[0-9a-f]{64}$/i.test(c.hash)||!Number.isSafeInteger(c.timestamp)||!Array.isArray(c.gauges))throw Error('yield_cursor_invalid');
+  for(const c of Object.values(s.cursors)){
+    if(!c||!uint(c.block)||!uint(c.fromBlock)||!/^0x[0-9a-f]{64}$/i.test(c.hash)||!Number.isSafeInteger(c.timestamp)||!Array.isArray(c.gauges)
+     ||c.historicalPriceCursor!==undefined&&(typeof c.historicalPriceCursor!=='string'||c.historicalPriceCursor.length>4096))throw Error('yield_cursor_invalid');
+    if(c.realised!==undefined)validateRealisedYield(c.realised);
+  }
   const assessmentIds=new Set<string>();if(s.assessments!==undefined&&!Array.isArray(s.assessments))throw Error('yield_assessment_invalid');
   for(const a of s.assessments??[]){const c=s.claims.find(c=>c.id===a.claimId);if(!c||assessmentIds.has(a.id))throw Error('yield_assessment_invalid');validateAssessment(c,a);assessmentIds.add(a.id);}
   for(const c of s.claims)effectiveClaim(s,c);
   if(s.valuations!==undefined&&!Array.isArray(s.valuations))throw Error('yield_valuation_invalid');
   const valued=new Set<string>(),valuationIds=new Set<string>();for(const v of s.valuations??[]){const c=s.claims.find(c=>c.id===v.claimId);if(!c||valued.has(v.claimId)||valuationIds.has(v.id))throw Error('yield_valuation_invalid');validateValuation(effectiveClaim(s,c),v);valued.add(v.claimId);valuationIds.add(v.id);}
+}
+function validIaeroMarket(m:YieldIaeroMarket,s:YieldSnapshot){
+ const address=(v:unknown)=>typeof v==='string'&&/^0x[0-9a-f]{40}$/i.test(v);
+ if(!m||typeof m!=='object'||Array.isArray(m)||!uint(m.block)||!Number.isSafeInteger(m.observedAt)||m.observedAt<0||m.observedAt>s.timestamp||s.timestamp-m.observedAt>3600||m.observedAt>s.recordedAt/1000+60)return false;
+ if(![m.aeroPriceUsdcWad,m.iaeroPegWad,m.iaeroPriceUsdcWad,m.iaeroTotalSupply,m.xiaeroTotalStaked].every(v=>v===null||uint(v))||m.iaeroDecimals!==null&&(!Number.isInteger(m.iaeroDecimals)||m.iaeroDecimals<0||m.iaeroDecimals>36))return false;
+ if(m.stakersBps!==null&&(!Number.isInteger(m.stakersBps)||m.stakersBps<0||m.stakersBps>10000)||(m.xiaeroCore===null)!==(m.xiaeroTotalStaked===null)||m.xiaeroCore!==null&&!address(m.xiaeroCore))return false;
+ if(!Array.isArray(m.errors)||m.errors.length>20||m.errors.some(e=>typeof e!=='string'||e.length>300||/[\x00-\x1f]/.test(e)))return false;
+ // The stored price is exactly the product of its two stored pool legs.
+ return m.iaeroPriceUsdcWad===null?true:m.aeroPriceUsdcWad!==null&&m.iaeroPegWad!==null&&m.iaeroPriceUsdcWad===(BigInt(m.aeroPriceUsdcWad)*BigInt(m.iaeroPegWad)/10n**18n).toString();
 }
 // Raw receipt facts stay immutable; replayed metadata and provider attestations are append-only.
 export const receiptFields=['id','chainId','block','blockHash','timestamp','transactionHash','logIndex','manager','recipient','token','amount','kind','programId'] as const;
@@ -74,7 +97,39 @@ export function annualisedApy(income:bigint,capital:bigint,seconds:number):numbe
   const pct=Math.expm1(Math.log1p(ratio)*365*86400/seconds)*100;return Number.isFinite(pct)?pct:null;
 }
 export const annualisedWeeklyApy=(income:bigint,capital:bigint)=>annualisedApy(income,capital,WEEK);
-const snapshotOrder=(a:YieldSnapshot,b:YieldSnapshot)=>a.timestamp-b.timestamp||(Number(a.pendingComplete)*2+Number(a.observedComplete??a.pendingComplete))-(Number(b.pendingComplete)*2+Number(b.observedComplete??b.pendingComplete));
+/** Simple (not reinvested) annual rate: N-day return × 365/N. */
+export function simpleApr(income:bigint,capital:bigint,seconds:number):number|null{
+  if(capital<=0n||income<0n||!Number.isSafeInteger(seconds)||seconds<=0||seconds>WEEK)return null;
+  const pct=Number(income)/Number(capital)*365*86400/seconds*100;return Number.isFinite(pct)?pct:null;
+}
+export const PRE_IAERO_BASIS_REASON='This observation was recorded before the iAERO price was stored. No APY is shown on the previous AERO basis.';
+export const IAERO_MARKET_UNAVAILABLE_REASON='The iAERO price or supply at the window end is unavailable.';
+export const XIAERO_STAKE_UNAVAILABLE_REASON='The verified xiAERO staking total at the window end is unavailable.';
+/** Capital for every APY: the window END observation, at its own iAERO price. */
+export function windowEndCapital(end:YieldSnapshot|undefined){
+ const m=end?.iaeroMarket;
+ if(!m)return {market:null,gross:null,staked:null,reason:PRE_IAERO_BASIS_REASON,stakedReason:PRE_IAERO_BASIS_REASON};
+ const price=m.iaeroPriceUsdcWad===null?0n:BigInt(m.iaeroPriceUsdcWad),scale=m.iaeroDecimals===null?null:10n**BigInt(m.iaeroDecimals);
+ const gross=price>0n&&scale!==null&&m.iaeroTotalSupply!==null?BigInt(m.iaeroTotalSupply)*price/scale:0n;
+ if(gross<=0n)return {market:m,gross:null,staked:null,reason:IAERO_MARKET_UNAVAILABLE_REASON,stakedReason:IAERO_MARKET_UNAVAILABLE_REASON};
+ const staked=m.xiaeroTotalStaked!==null&&m.stakersBps!==null?BigInt(m.xiaeroTotalStaked)*price/scale!:0n;
+ return {market:m,gross,staked:staked>0n?staked:null,reason:null,stakedReason:staked>0n?null:XIAERO_STAKE_UNAVAILABLE_REASON};
+}
+export const snapshotOrder=(a:YieldSnapshot,b:YieldSnapshot)=>a.timestamp-b.timestamp||(Number(a.pendingComplete)*2+Number(a.observedComplete??a.pendingComplete))-(Number(b.pendingComplete)*2+Number(b.observedComplete??b.pendingComplete));
+type CurrentRatio={amount:bigint;value:bigint;observedAt:number|null};
+function currentRatios(snapshot:YieldSnapshot,key:(asset:YieldAsset)=>string){
+ const prices=new Map<string,CurrentRatio>();
+ for(const a of [...(snapshot.prices??[]),...snapshot.assets])if(a.valueUsdcWad!==null&&BigInt(a.amount)>0n&&BigInt(a.valueUsdcWad)>0n){
+  const next={amount:BigInt(a.amount),value:BigInt(a.valueUsdcWad),observedAt:yieldPriceObservedAt(a,snapshot.recordedAt)},old=prices.get(key(a));
+  // Reviewed aliases reconcile token units. They do not make an older pending
+  // price override a newer unit-price row, nor let a dust balance (< $1e-6)
+  // overwrite a higher-precision equal-age ratio; canonical USDC needs no price age.
+  const lowPrecisionDust=!!old&&next.value<10n**12n&&next.amount<old.amount;
+  const upgradesDust=!!old&&old.value<10n**12n&&next.value>=10n**12n&&next.amount>old.amount;
+  if(!old||upgradesDust||(!lowPrecisionDust&&(next.observedAt===null||old.observedAt!==null&&next.observedAt>=old.observedAt)))prices.set(key(a),next);
+ }
+ return prices;
+}
 function summariseWeeklyYield(state:YieldLedger,now:number,chainIds:number[],assetAliases:Record<string,string>={}){
   const cutoff=now-WEEK,ordered=state.snapshots.filter(s=>s.timestamp<=now).sort(snapshotOrder),latest=ordered.at(-1),baseline=ordered.filter(s=>s.timestamp===cutoff).at(-1);
   const complete=chainIds.every(id=>state.cursors[id]?.complete),verified=chainIds.every(id=>(state.cursors[id]?.providers??0)>=2);
@@ -89,21 +144,20 @@ function summariseWeeklyYield(state:YieldLedger,now:number,chainIds:number[],ass
   else if(!baseline.pendingComplete||received.some(c=>effectiveClaim(state,c).providers<2))reason='Independent verification of this observation window is still pending.';
   else if(received.some(c=>BigInt(c.amount)>0n&&effectiveClaim(state,c).recipientRecognised===false))reason='Some claim recipients have not been verified.';
   else if(state.snapshots.some(s=>s.timestamp>cutoff&&s.timestamp<=now&&s.backingAero!==baseline.backingAero))reason='Backing changed during this window; a flow-adjusted basis is required.';
-  const basis=baseline?.tvlUsdcWad?BigInt(baseline.tvlUsdcWad):0n;
-  if(!reason&&basis<=0n)reason='The seven-day capital basis is unavailable.';
+  const capital=windowEndCapital(latest),basis=capital.gross??0n;
+  if(!reason&&basis<=0n)reason=capital.reason??'The seven-day capital basis is unavailable.';
   // Received APY uses receipt-time values, never today's prices for old claims.
   const receivedReason=reason??(unpriced.length?'Some received tokens have no verified claim-time USDC valuation.':null),receivedApy=receivedReason===null?annualisedWeeklyApy(receivedValue,basis):null;
   if(!reason&&(!baseline?.pendingComplete||!latest?.pendingComplete||partialPending))reason='Some pending rewards or values are unavailable.';
   // Earned return is a token-unit delta; this avoids counting token price rises as income.
   let earned:bigint|null=null,earnedPriceObservedAt:number|null=null;
-  if(!reason&&latest&&baseline){const key=(a:{chainId:number;token:string})=>{const raw=a.chainId+':'+a.token.toLowerCase();return assetAliases[raw]??raw;},deltas=new Map<string,bigint>(),prices=new Map<string,{amount:bigint;value:bigint;observedAt:number|null}>();
-    for(const a of latest.prices??latest.assets)if(a.valueUsdcWad!==null&&BigInt(a.amount)>0n)prices.set(key(a),{amount:BigInt(a.amount),value:BigInt(a.valueUsdcWad),observedAt:yieldPriceObservedAt(a,latest.recordedAt)});
-    for(const a of latest.assets){deltas.set(key(a),(deltas.get(key(a))??0n)+BigInt(a.amount));if(a.valueUsdcWad!==null&&BigInt(a.amount)>0n)prices.set(key(a),{amount:BigInt(a.amount),value:BigInt(a.valueUsdcWad),observedAt:yieldPriceObservedAt(a,latest.recordedAt)});}
+  if(!reason&&latest&&baseline){const key=(a:{chainId:number;token:string})=>{const raw=a.chainId+':'+a.token.toLowerCase();return assetAliases[raw]??raw;},deltas=new Map<string,bigint>(),prices=currentRatios(latest,key);
+    for(const a of latest.assets)deltas.set(key(a),(deltas.get(key(a))??0n)+BigInt(a.amount));
     for(const a of baseline.assets)deltas.set(key(a),(deltas.get(key(a))??0n)-BigInt(a.amount));
     for(const c of received)deltas.set(key(c),(deltas.get(key(c))??0n)+BigInt(c.amount));
     earned=0n;for(const [k,delta] of deltas){const price=prices.get(k);if(delta<0n||delta>0n&&!price){earned=null;reason=delta<0n?'Reward balances fell without matching receipts; earned yield needs reconciliation.':'A current USDC price for a received or fully claimed token is unavailable.';break;}if(price){earned+=delta*price.value/price.amount;if(delta>0n&&price.observedAt!==null)earnedPriceObservedAt=earnedPriceObservedAt===null?price.observedAt:Math.min(earnedPriceObservedAt,price.observedAt);}}
   }
-  return {windowSeconds:WEEK,windowEnd:now,cutoff,historyComplete:complete,independentCoverageComplete:verified,coveredFrom,claimCount:state.claims.length,receivedCount7d:received.length,receivedValueUsdcWad:complete?receivedValue.toString():null,receivedPartial:unpriced.length>0,pendingValueUsdcWad:latest?pendingValue.toString():null,pendingPartial:partialPending,receivedApy7d:receivedApy,earnedApy7d:earned===null?null:annualisedWeeklyApy(earned,basis),earnedPriceObservedAt:earned===null?null:earnedPriceObservedAt,apyUnavailableReason:reason,receivedApyUnavailableReason:receivedReason,formula:'((1 + sevenDayReturn) ** (365 / 7) - 1) × 100'};
+  return {windowSeconds:WEEK,windowEnd:now,cutoff,historyComplete:complete,independentCoverageComplete:verified,coveredFrom,claimCount:state.claims.length,receivedCount7d:received.length,receivedValueUsdcWad:complete?receivedValue.toString():null,receivedPartial:unpriced.length>0,pendingValueUsdcWad:latest?pendingValue.toString():null,pendingPartial:partialPending,receivedApy7d:receivedApy,earnedApy7d:earned===null?null:annualisedWeeklyApy(earned,basis),earnedPriceObservedAt:earned===null?null:earnedPriceObservedAt,apyUnavailableReason:reason,receivedApyUnavailableReason:receivedReason,capitalBasis:basis>0n?CAPITAL_BASIS:null,formula:'((1 + sevenDayReturn) ** (365 / 7) - 1) × 100'};
 }
 
 // This separate estimate never fills the strict seven-day fields with a shorter
@@ -120,35 +174,46 @@ function observedAnnualisedYield(state:YieldLedger,now:number,chainIds:number[],
  if(!chainIds.length||chainIds.some(id=>!state.cursors[id]?.complete))reason='Claim history is still being indexed for every allocated chain.';
  else if(chainIds.some(id=>state.cursors[id].timestamp<now))reason='Claim history has not reached the shared finalized cutoff.';
  else if(seconds===null||!baseline||!latest||latest.timestamp!==now)reason='A complete starting and ending observation is required.';
- else if(chainIds.some(id=>!baseline.chains.includes(id)||!latest.chains.includes(id)))reason='An allocated chain is missing from this observation window.';
+ else if(chainIds.some(id=>!baseline.chains.includes(id)||!latest.chains.includes(id))||received.some(c=>!chainIds.includes(c.chainId)))reason='An allocated chain is missing from this observation window.';
  else if(received.some(c=>BigInt(c.amount)>0n&&effectiveClaim(state,c).recipientRecognised===false))reason='Some claim recipients have not been verified.';
- else if(points.some(s=>s.timestamp>=start!&&s.timestamp<=now&&s.backingAero!==baseline.backingAero))reason='Backing changed during this window; a flow-adjusted basis is required.';
- const basis=baseline?.tvlUsdcWad?BigInt(baseline.tvlUsdcWad):0n;
- if(!reason&&basis<=0n)reason='The observation-window capital basis is unavailable.';
+ const backingChanged=!reason&&!!baseline&&points.some(s=>s.timestamp>=start!&&s.timestamp<=now&&s.backingAero!==baseline.backingAero);
+ const backingReason=backingChanged?'Backing changed during this window; a flow-adjusted basis is required.':null;
+ // Capital is the window END at its own iAERO price, the same time as the
+ // income's prices. The START observation's AERO-priced tvlUsdcWad is not used.
+ const capital=windowEndCapital(latest),basis=capital.gross??0n;
  const receivedValue=received.reduce((n,c)=>n+BigInt(claimValue(state,c)??'0'),0n);
  // Earned income reconciles token units at current prices. Historical receipt
  // valuations belong only to the independently calculated received return.
- const receivedReason=reason??(received.some(c=>BigInt(c.amount)>0n&&claimValue(state,c)===null)?'Some received tokens have no verified claim-time USDC valuation.':null),receivedApy=receivedReason===null?annualisedApy(receivedValue,basis,seconds!):null;
+ const receivedReason=reason??backingReason??capital.reason??(received.some(c=>BigInt(c.amount)>0n&&claimValue(state,c)===null)?'Some received tokens have no verified claim-time USDC valuation.':null),receivedApy=receivedReason===null?annualisedApy(receivedValue,basis,seconds!):null;
  if(!reason&&(!baseline||!(baseline.observedComplete??baseline.pendingComplete)||!latest||!(latest.observedComplete??latest.pendingComplete)||chainIds.some(id=>providers(baseline,id)<1||providers(latest,id)<1)||latest.assets.some(a=>BigInt(a.amount)>0n&&a.valueUsdcWad===null)))reason='Some pending rewards, chain observations or prices are unavailable.';
  let earned:bigint|null=null,earnedPriceObservedAt:number|null=null;
  if(!reason&&baseline&&latest){
   const key=(a:{chainId:number;token:string})=>{const raw=a.chainId+':'+a.token.toLowerCase();return aliases[raw]??raw;};
-  const deltas=new Map<string,bigint>(),prices=new Map<string,{amount:bigint;value:bigint;observedAt:number|null}>();
-  for(const a of latest.prices??latest.assets)if(a.valueUsdcWad!==null&&BigInt(a.amount)>0n)prices.set(key(a),{amount:BigInt(a.amount),value:BigInt(a.valueUsdcWad),observedAt:yieldPriceObservedAt(a,latest.recordedAt)});
-  for(const a of latest.assets){deltas.set(key(a),(deltas.get(key(a))??0n)+BigInt(a.amount));if(a.valueUsdcWad!==null&&BigInt(a.amount)>0n)prices.set(key(a),{amount:BigInt(a.amount),value:BigInt(a.valueUsdcWad),observedAt:yieldPriceObservedAt(a,latest.recordedAt)});}
+  const deltas=new Map<string,bigint>(),prices=currentRatios(latest,key);
+  for(const a of latest.assets)deltas.set(key(a),(deltas.get(key(a))??0n)+BigInt(a.amount));
   for(const a of baseline.assets)deltas.set(key(a),(deltas.get(key(a))??0n)-BigInt(a.amount));
   for(const c of received)deltas.set(key(c),(deltas.get(key(c))??0n)+BigInt(c.amount));
   earned=0n;
   for(const [token,delta] of deltas){const price=prices.get(token);if(delta<0n||delta>0n&&!price){earned=null;reason=delta<0n?'Reward balances fell without matching receipts; earned yield needs reconciliation.':'A current USDC price for a received or fully claimed token is unavailable.';break;}if(price){earned+=delta*price.value/price.amount;if(delta>0n&&price.observedAt!==null)earnedPriceObservedAt=earnedPriceObservedAt===null?price.observedAt:Math.min(earnedPriceObservedAt,price.observedAt);}}
  }
- const earnedApy=earned===null?null:annualisedApy(earned,basis,seconds!);
- if(!reason&&earnedApy===null)reason='The observed return could not be annualised.';
- const provisional=seconds!==WEEK||unverified.length>0;
- return {windowStart:seconds===null?null:start,windowEnd:now,windowSeconds:seconds,provisional,qualification:earnedApy!==null||receivedApy!==null?provisional?'provisional':'verified':'unavailable',unverifiedChainIds:unverified,earnedApy,receivedApy,earnedPriceObservedAt:earnedApy===null?null:earnedPriceObservedAt,earnedIncomeUsdcWad:earned?.toString()??null,receivedIncomeUsdcWad:receivedReason===null?receivedValue.toString():null,capitalUsdcWad:basis>0n?basis.toString():null,earnedUnavailableReason:reason,receivedUnavailableReason:receivedReason??(receivedApy===null?'The observed return could not be annualised.':null)};
+ // Income does not depend on the capital basis or backing merges: it stays
+ // available (LIQ APR uses it) even when APY requires a flow-adjusted basis or
+ // a window END has no stored iAERO price.
+ const apyReason=reason??backingReason;
+ const earnedApy=apyReason!==null||earned===null||basis<=0n?null:annualisedApy(earned,basis,seconds!);
+ const finalEarnedReason=apyReason??(earned!==null&&earnedApy===null?capital.reason??'The observed return could not be annualised.':null);
+ const bps=capital.market?.stakersBps??null,net=earnedApy!==null&&capital.staked!==null&&bps!==null?earned!*BigInt(bps)/10000n:null;
+ const stakersNetApy=net===null?null:annualisedApy(net,capital.staked!,seconds!);
+ const stakersNetUnavailableReason=finalEarnedReason??capital.stakedReason??(stakersNetApy===null?'The stakers’ return could not be annualised.':null);
+ const provisional=seconds!==WEEK||unverified.length>0,m=capital.market,priced=basis>0n;
+ return {windowStart:seconds===null?null:start,windowEnd:now,windowSeconds:seconds,provisional,qualification:earnedApy!==null||receivedApy!==null?provisional?'provisional':'verified':'unavailable',unverifiedChainIds:unverified,earnedApy,receivedApy,earnedPriceObservedAt:earned===null?null:earnedPriceObservedAt,earnedIncomeUsdcWad:earned?.toString()??null,receivedIncomeUsdcWad:receivedReason===null?receivedValue.toString():null,capitalUsdcWad:priced?basis.toString():null,earnedUnavailableReason:finalEarnedReason,receivedUnavailableReason:receivedReason??(receivedApy===null?'The observed return could not be annualised.':null),
+  capitalBasis:priced?CAPITAL_BASIS:null,grossApy:earnedApy,grossApr:earnedApy===null?null:simpleApr(earned!,basis,seconds!),stakersNetApy,stakersNetApr:stakersNetApy===null?null:simpleApr(net!,capital.staked!,seconds!),stakersNetIncomeUsdcWad:stakersNetApy===null?null:net!.toString(),stakersCapitalUsdcWad:stakersNetApy===null?null:capital.staked!.toString(),stakersBps:bps,
+  iaeroPriceUsdcWad:priced?m!.iaeroPriceUsdcWad:null,iaeroPriceObservedAt:priced?m!.observedAt:null,iaeroPriceBlock:priced?m!.block:null,iaeroTotalSupply:priced?m!.iaeroTotalSupply:null,iaeroDecimals:priced?m!.iaeroDecimals:null,xiaeroTotalStaked:priced?m!.xiaeroTotalStaked:null,stakersNetUnavailableReason:stakersNetApy===null?stakersNetUnavailableReason:null};
 }
 export function summariseYield(state:YieldLedger,now:number,chainIds:number[],assetAliases:Record<string,string>={},options:{startedAt?:number}={}){
- return {...summariseWeeklyYield(state,now,chainIds,assetAliases),annualised:observedAnnualisedYield(state,now,chainIds,assetAliases,options.startedAt),calculationVersion:'earned-token-growth-v2'};
+ return {...summariseWeeklyYield(state,now,chainIds,assetAliases),annualised:observedAnnualisedYield(state,now,chainIds,assetAliases,options.startedAt),calculationVersion:'earned-token-growth-v3-iaero-window-end'};
 }
 export function invalidateAnnualised(summary:AnnualisedYield,reason:string){
  summary.earnedApy=null;summary.receivedApy=null;summary.earnedPriceObservedAt=null;summary.earnedIncomeUsdcWad=null;summary.receivedIncomeUsdcWad=null;summary.qualification='unavailable';summary.earnedUnavailableReason=reason;summary.receivedUnavailableReason=reason;
+ if(summary.capitalBasis!==undefined)Object.assign(summary,{grossApy:null,grossApr:null,stakersNetApy:null,stakersNetApr:null,stakersNetIncomeUsdcWad:null,stakersCapitalUsdcWad:null,stakersNetUnavailableReason:reason});
 }

@@ -1,0 +1,26 @@
+import {afterEach,expect,it,vi} from 'vitest';
+const hooks=vi.hoisted(()=>({clock:1794500000000,historical:vi.fn(),current:vi.fn()}));
+vi.mock('../server/yield-prices',async importOriginal=>({...await importOriginal<typeof import('../server/yield-prices')>(),historicalClaimPrice:(...args:unknown[])=>hooks.historical(...args)}));
+vi.mock('../server/yield-current-prices',async importOriginal=>({...await importOriginal<typeof import('../server/yield-current-prices')>(),createCurrentYieldPricer:()=>hooks.current}));
+import {createYieldService} from '../server/yield-engine';
+import {addClaim,blankLedger} from '../src/protocol-data/yield-model';
+import {freshYieldPrice} from '../src/protocol-data/yield-price';
+import policy from '../config/protocol-yield.json';
+afterEach(()=>vi.restoreAllMocks());
+it('publishes a newly sampled current-price proof after slow historical backfill without refreshing a receipt-time price',async()=>{
+ const start=hooks.clock,state=blankLedger('publication'),hash='0x'+'11'.repeat(32),token='0x'+'22'.repeat(20);
+ addClaim(state,{id:'unpriced',chainId:8453,block:'100',blockHash:hash,timestamp:start/1000-1000,transactionHash:hash,logIndex:0,manager:token,recipient:token,token,amount:'1000000',decimals:6,symbol:'TOKEN',kind:'fees',programId:null,valueUsdcWad:null,valuation:'unpriced',providers:1});
+ const originalClaim=structuredClone(state.claims[0]);
+ vi.spyOn(Date,'now').mockImplementation(()=>hooks.clock);
+ hooks.historical.mockImplementation(async()=>{hooks.clock+=(policy.pricing.maxAgeSeconds+60)*1000;return null;});
+ hooks.current.mockImplementation(async()=>new Map([['8453:'+token,{source:'base:'+token,timestamp:Math.floor(hooks.clock/1000),confidence:1,priceUsdWad:'1000000000000000000',usdcSource:'base:USDC',usdcTimestamp:Math.floor(hooks.clock/1000),usdcPriceUsdWad:'1000000000000000000',kind:'current-estimate'}]]));
+ const store={load:async()=>state,update:async<T>(update:(s:typeof state)=>Promise<T>)=>update(state)};
+ const service=createYieldService(store,{sources:()=>[],automaticCatchup:false});
+ const report=await service.syncProtocolYield([],async()=>({snapshot:{timestamp:start/1000},metrics:{backingAero:'100',market:{tvlUsdcWad:'1000'}}}));
+ const proof=report.priceProofs['8453:'+token];
+ expect(hooks.clock-start).toBeGreaterThan(policy.pricing.maxAgeSeconds*1000);
+ expect(freshYieldPrice(proof.timestamp,policy.pricing.maxAgeSeconds,policy.pricing.maxFutureSeconds,report.readAtMs/1000)).toBe(true);
+ expect(report.readAtMs-proof.timestamp*1000).toBeLessThan(1000);
+ expect(state.claims[0]).toEqual(originalClaim);expect(state.valuations).toHaveLength(0);
+ expect(report.summary.receivedApy7d).toBeNull();
+});

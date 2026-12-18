@@ -1,5 +1,6 @@
 import {it,expect} from 'vitest';
-import {calculateLiqApr,readWeeklyForecast,loadLiqYield} from '../server/liq-yield';
+import {annualisedApy} from '../src/protocol-data/yield-model';
+import {calculateLiqApr,readWeeklyForecast,loadLiqYield,readProtocolIncome} from '../server/liq-yield';
 import registry from '../config/base.registry.json';
 import pricing from '../config/protocol-yield.json';
 const E=10n**18n,now=Date.parse('2026-10-26T12:00:00Z'),forecast={updatedAt:'2026-10-21T22:51:31.937Z',epochStart:1792026000,estimatedWeeklyUSD_1e18:(3n*E).toString()},boot={registry,liqStakingReady:true,snapshot:{block:'123',timestamp:now/1000,independentProviders:2},metrics:{liqStaking:{totalStaked:(1000n*E).toString(),paused:false},market:{liqPriceUsdcWad:(E/10n).toString(),liqDecimals:18,readAtMs:now,readProviders:2}}} as any;
@@ -13,3 +14,26 @@ it('derives gross revenue from the old stakers-only feed shape, but refuses a co
 it.each(['paused','missing-totals','missing-price','reference-down'])('keeps yield unavailable when %s without producing a fake zero',async mode=>{const b=structuredClone(boot);if(mode==='paused')b.metrics.liqStaking.paused=true;if(mode==='missing-totals')b.metrics.liqStaking=undefined;if(mode==='missing-price')b.metrics.market.liqPriceUsdcWad=null;const report=await loadLiqYield(b,{now,fetchImpl:mode==='reference-down'?async(url:any)=>String(url).includes('raw.githubusercontent.com')?Response.json(forecast):Response.json({coins:{}}):fetcher()});expect(report.aprPct).toBeNull();expect(report.reason).toBeTruthy();});
 
 it('keeps the LIQ forecast available and labelled for an approved single Alchemy observer',async()=>{const b=structuredClone(boot);b.snapshot.independentProviders=1;b.metrics.market.readProviders=1;b.readCoverage={provider:'Alchemy',providers:1,singleProviderAccepted:true,independentlyVerified:false,independentLaunchProvidersRequired:2};const report=await loadLiqYield(b,{now,fetchImpl:fetcher()});expect(report.status).toBe('estimated');expect(report.readProviders).toBe(1);expect(report.readCoverage?.independentlyVerified).toBe(false);});
+
+function incomeReport(seconds=604800){const end=now/1000,income=3n*E,capital=1000n*E;return {positionId:'1584',asOfTimestamp:end,readAtMs:now,summary:{historyComplete:true,receivedValueUsdcWad:'0',receivedPartial:true,pendingValueUsdcWad:'0',pendingPartial:false,receivedApy7d:null,earnedApy7d:null,apyUnavailableReason:null,annualised:{windowStart:end-seconds,windowEnd:end,windowSeconds:seconds,provisional:true,qualification:'provisional',unverifiedChainIds:[8453],earnedApy:annualisedApy(income,capital,seconds),receivedApy:null,earnedIncomeUsdcWad:income.toString(),receivedIncomeUsdcWad:null,capitalUsdcWad:capital.toString(),earnedUnavailableReason:null,receivedUnavailableReason:'Some receipts are unpriced.',earnedPriceObservedAt:end}},chains:[{chainId:8453,name:'Base',providers:1,status:'single-provider'}],assets:[],claims:[],errors:[],storedClaims:0,storedObservations:2};}
+it('estimates LIQ revenue APR from fresh measured income without a USD peg assumption or stale forecast',async()=>{
+ let calls=0;const r=await loadLiqYield(boot,{now,protocolReport:async()=>incomeReport(),fetchImpl:async()=>{calls++;throw Error('Forecast not available');}});
+ expect(r.status).toBe('estimated');expect(r.basis).toBe('observed-protocol-income');expect(r.aprPct).toBeCloseTo(12.48);expect(r.weeklyLiqUsdcWad).toBe((24n*E/100n).toString());expect(r.weeklyProtocolUsdWad).toBeNull();expect(r.weeklyProtocolUsdcWad).toBe((3n*E).toString());expect(r.incomeProvisional).toBe(true);expect(r.forecastUpdatedAt).toBeNull();expect(calls).toBe(0);
+});
+// Release B, F1 [DECISION 2026-11-13, owner]: the LIQ APR accepts an earned price up to 2 h old.
+it('shows the measured-income LIQ APR with a 40-minute earned price and refuses it after 7,200 s',async()=>{
+ const noForecast=async()=>{throw Error('Forecast not available');};
+ const r=incomeReport();r.summary.annualised.earnedPriceObservedAt=now/1000-2400;expect(readProtocolIncome(r,now).expiresAt).toBe(now+900000);
+ const shown=await loadLiqYield(boot,{now,protocolReport:async()=>r,fetchImpl:noForecast});expect(shown).toMatchObject({status:'estimated',basis:'observed-protocol-income'});expect(shown.aprPct).not.toBeNull();
+ r.summary.annualised.earnedPriceObservedAt=now/1000-7000;expect(readProtocolIncome(r,now).expiresAt).toBe(now+200000);
+ r.summary.annualised.earnedPriceObservedAt=now/1000-7201;expect(()=>readProtocolIncome(r,now)).toThrow();
+ const blank=await loadLiqYield(boot,{now,protocolReport:async()=>r,fetchImpl:noForecast});expect(blank.status).toBe('unavailable');expect(blank.aprPct).toBeNull();
+});
+it('normalizes a shorter measured interval to a week without compounding the APR',()=>{expect(readProtocolIncome(incomeReport(302400),now).weeklyUsdc).toBe(6n*E);});
+it.each(['stale-report','stale-price','wrong-position','unavailable-income'])('refuses %s as current LIQ income',mode=>{
+ const r=incomeReport();if(mode==='stale-report')r.readAtMs=now-900001;if(mode==='stale-price')r.summary.annualised.earnedPriceObservedAt=now/1000-7201;if(mode==='wrong-position')r.positionId='1585';if(mode==='unavailable-income')(r.summary.annualised as any).earnedIncomeUsdcWad=null;expect(()=>readProtocolIncome(r,now)).toThrow();
+});
+it('keeps the original report/price expiry even when the APR response is new',()=>{const r=incomeReport();r.readAtMs=now-840000;r.summary.annualised.earnedPriceObservedAt=now/1000-1740;expect(readProtocolIncome(r,now).expiresAt).toBe(now+60000);});
+it('retains the stale publisher date and rejects stale flags even if the date is recent',async()=>{const r=await loadLiqYield(boot,{now,fetchImpl:fetcher({...forecast,stale:true})});expect(r.status).toBe('unavailable');expect(r.aprPct).toBeNull();expect(r.forecastUpdatedAt).toBe(new Date(forecast.updatedAt).toISOString());expect(r.reason).toContain('publisher marked');});
+
+it('binds legacy income without an explicit price timestamp to the actual cutoff expiry',()=>{const r=incomeReport(),end=now/1000-7191;delete (r.summary.annualised as any).earnedPriceObservedAt;r.asOfTimestamp=end;r.summary.annualised.windowEnd=end;r.summary.annualised.windowStart=end-604800;expect(readProtocolIncome(r,now).expiresAt).toBe(now+9000);});

@@ -1,0 +1,47 @@
+{
+  "id": "01a1ab06-d099-7341-918a-19a1571cc0d9",
+  "from": "base.usdc",
+  "to": "base.0x81034fb34009115f215f5d5f564aac9ffa46a1dc",
+  "amount_in": "20",
+  "estimated_amount_out": "36.677499760619583035",
+  "estimated_execution_cost": "0.017918570041916989",
+  "route": [
+    {
+      "type": "venue",
+      "venue": "nordstern",
+      "execution": {
+        "mode": "evm",
+        "chain": 8453
+      },
+      "from": "base.usdc",
+      "to": "base.0x81034fb34009115f215f5d5f564aac9ffa46a1dc",
+      "amount_in": "20",
+      "amount_out": "36.695418330661500024",
+      "step_amount_in": "20",
+      "venue_amount_in": "20",
+      "venue_amount_out": "36.695418330661500024",
+      "step_amount_out": "36.695418330661500024"
+    },
+    {
+      "type": "delivery",
+      "amount_in": "36.695418330661500024",
+      "execution_cost": "0.017918570041916989",
+      "integrator_fee": "0",
+      "amount_out": "36.677499760619583035"
+    }
+  ],
+  "expires_at": "2026-11-05T09:35:12.985479Z",
+  "venue_allowlist": [],
+  "venue_blocklist": [],
+  "integrator_fee_bps": null,
+  "integrator_fee_recipient": null,
+  "from_amount": "20",
+  "delivery": {
+    "amount_in": "36.695418330661500024",
+    "execution_cost": "0.017918570041916989",
+    "integrator_fee": "0",
+    "amount_out": "36.677499760619583035"
+  },
+  "format": "formatted",
+  "integrator_id": "iaero"
+}

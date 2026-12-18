@@ -1,0 +1,40 @@
+/* Next-72-hours USDC (read-only display on Portfolio). */
+.next72{margin-top:24px;padding:23px 27px;display:grid;gap:14px;min-width:0}
+.next72-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;min-width:0}
+.next72-head>div:first-child{min-width:0;flex:1 1 320px}
+.next72-label{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.next72-head h2{margin:6px 0 4px;font-size:18px;letter-spacing:-.03em}
+.next72-head p{margin:0;font-size:11px;color:var(--muted);line-height:1.7}
+.next72-total{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;min-width:0}
+.next72-total>span{font-size:10px;color:var(--muted)}
+.next72-total>strong{font-size:24px;font-weight:650;letter-spacing:-.04em;overflow-wrap:anywhere}
+.next72-total small{font-size:10px;color:var(--muted);font-weight:500;letter-spacing:0}
+.next72-rows{display:grid;min-width:0}
+.next72-row{display:flex;align-items:flex-start;gap:14px;padding:16px 0;min-width:0}
+.next72-row+.next72-row{border-top:1px solid var(--line)}
+.next72-main{flex:1;min-width:0;display:grid;gap:4px}
+.next72-main>strong{font-size:13px;font-weight:650}
+.next72-main>small{font-size:11px;color:var(--muted);line-height:1.65;overflow-wrap:anywhere}
+.next72-main>.next72-estimate{color:var(--ink)}
+.next72-figure{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:18px;font-weight:650;letter-spacing:-.03em;overflow-wrap:anywhere;max-width:40%}
+.next72-figure>small{font-size:10px;font-weight:500;color:var(--muted);letter-spacing:0}
+.next72-unavailable{font-size:14px;color:var(--muted)}
+.next72-note{margin:0;font-size:11px;color:var(--muted)}
+.next72-notes{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.next72-notes>p{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:11px;color:var(--muted);line-height:1.7}
+.next72-notes>p>.icon{flex-shrink:0;margin-top:3px;color:var(--blue)}
+.next72-notes strong{color:var(--ink);font-weight:650}
+@media(max-width:700px){.next72{padding:21px 18px}.next72-total{align-items:flex-start;text-align:left}.next72-row{gap:10px}.next72-row>.token-icon{width:29px!important;height:29px!important}.next72-figure{font-size:16px}}
+/* The same figure as one line on the Stake and LIQ claim cards. */
+.next72-line{display:grid;gap:2px;min-width:0;max-width:100%;align-self:stretch;font-size:11px;line-height:1.6}
+.next72-line>p{display:flex;align-items:flex-start;gap:6px;margin:0;min-width:0}
+.next72-line>p>span{min-width:0;overflow-wrap:anywhere}
+.next72-line>p>.icon{flex-shrink:0;margin-top:3px}
+.next72-line>.next72-line-note{display:block;padding-left:18px;font-size:10px;opacity:.85;overflow-wrap:anywhere}
+.next72-line a{color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.next72-line .next72-unavailable{font-size:inherit;color:inherit}
+.post-reward-card>.next72-line{margin:0 0 14px;color:#c9d8ec}
+.post-reward-card>.next72-line a{color:#eef4ff}
+.liq-v3-summary article>.next72-line{grid-column:1/-1;color:var(--muted)}
+.liq-v3-summary article>.next72-line a{color:var(--blue)}
+@media(max-width:700px),(pointer:coarse){.next72-line a{display:inline-flex;align-items:center;min-height:44px;padding-block:10px;margin-block:-10px}}

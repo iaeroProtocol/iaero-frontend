@@ -603,7 +603,7 @@ export default function OrderTracker({ order, account, walletChainId, onPay, pay
         {/* Paying (EVM and HyperCore) */}
         {phase === 'pay' && kind !== 'bitcoin' && (
           <div className="space-y-3 rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-4 text-sm text-slate-200">
-            {!wrongAccount && windowOpen && ps !== 'requesting' && (ps !== 'unknown' || kind === 'hypercore') && (
+            {!order.importedRecoveryOnly && !wrongAccount && windowOpen && ps !== 'requesting' && (ps !== 'unknown' || kind === 'hypercore') && (
               <label className="flex cursor-pointer items-start gap-2 text-xs text-amber-100">
                 <input type="checkbox" checked={settlementAck} onChange={e => setSettlementAck(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-amber-500" />
                 <span>I understand Rift can deliver less iAERO than this order estimates. There is no guaranteed minimum after payment is sent.</span>
@@ -626,7 +626,9 @@ export default function OrderTracker({ order, account, walletChainId, onPay, pay
               <>
                 <div className="flex gap-2">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                  <div>We couldn’t confirm whether your payment went out. Check your wallet’s activity and this order before sending anything else.</div>
+                  <div>{order.importedRecoveryOnly
+                    ? 'Imported recovery record: payment is disabled for imported orders. Use Check payment to reconcile an existing transfer, or start a new order.'
+                    : 'We couldn’t confirm whether your payment went out. Check your wallet’s activity and this order before sending anything else.'}</div>
                 </div>
                 <div aria-live="polite" className="space-y-1 text-xs">
                   {checkSaid === 'nothing' && (windowOpen
@@ -634,7 +636,7 @@ export default function OrderTracker({ order, account, walletChainId, onPay, pay
                       ? ' An RPC check cannot prove a wallet request was never broadcast. Keep checking your wallet and this order before sending anything else.'
                       : order.hlAction ? ' You can retry the same signed Hyperliquid transfer: it can’t go through twice.'
                       : ' No signed transfer was saved, so nothing could have been sent. You can pay again.'}</div>
-                    : <div className="text-slate-300">Nothing has reached the deposit address. Don’t pay this order now: its price is out of date. If your wallet shows the payment as pending, this order completes when it arrives; otherwise start a new order. You can hide this order: it stays tracked in the background.</div>)}
+                    : <div className="text-slate-300">Nothing has reached the deposit address. Don’t pay this order now: {order.importedRecoveryOnly ? 'payment is disabled for imported records.' : 'its price is out of date.'} If your wallet shows the payment as pending, this order completes when it arrives; otherwise start a new order. You can hide this order: it stays tracked in the background.</div>)}
                   {checkSaid === 'reverted' && <div className="text-slate-300">The payment transaction reverted. Nothing reached Rift; you can try again while the price is current.</div>}
                   {checkSaid === 'partial' && <div className="text-amber-200">Part of the amount has reached the deposit address. Don’t pay again: if the rest doesn’t follow, Rift treats the order as underpaid, and you can {supportLink} with the order ID.</div>}
                   {checkSaid === 'pending' && <div className="text-amber-200">A transaction was sent from your account after the payment was requested. If it is this payment, it shows up here once it confirms. Don’t pay again.{!windowOpen && ' You can hide this order: it stays tracked in the background.'}</div>}
@@ -644,7 +646,7 @@ export default function OrderTracker({ order, account, walletChainId, onPay, pay
                   <Button onClick={() => checkPayment()} disabled={checking} variant="outline" className="border-slate-600 text-slate-200">
                     {checking && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Check payment
                   </Button>
-                  {checkSaid === 'nothing' && windowOpen && kind === 'hypercore' && (
+                  {!order.importedRecoveryOnly && checkSaid === 'nothing' && windowOpen && kind === 'hypercore' && (
                     <Button onClick={() => checkPayment(true)} disabled={!settlementAck || paying || checking} className="bg-gradient-to-r from-indigo-600 to-purple-600">Pay again</Button>
                   )}
                   {(checkSaid === 'nothing' || checkSaid === 'pending') && !windowOpen && (
@@ -669,7 +671,9 @@ export default function OrderTracker({ order, account, walletChainId, onPay, pay
               <div>{rawStatusPause}</div>
             ) : !windowOpen ? (
               <>
-                <div>This order wasn’t paid within {Math.round(payWindowMs(kind) / 60_000)} minutes, so its price is out of date. Nothing was sent.</div>
+                <div>{order.importedRecoveryOnly
+                  ? 'Imported recovery record: payment is disabled for imported orders. Start a new order if you have not already paid.'
+                  : `This order wasn’t paid within ${Math.round(payWindowMs(kind) / 60_000)} minutes, so its price is out of date. Nothing was sent.`}</div>
                 {staleActions}
               </>
             ) : (
@@ -696,7 +700,7 @@ export default function OrderTracker({ order, account, walletChainId, onPay, pay
         )}
 
         {/* Paying with Bitcoin */}
-        {phase === 'pay' && kind === 'bitcoin' && (windowOpen ? (
+        {phase === 'pay' && kind === 'bitcoin' && (windowOpen && !order.importedRecoveryOnly ? (
           <>
             {order.btc?.missing && (
               <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-100">
@@ -714,6 +718,13 @@ export default function OrderTracker({ order, account, walletChainId, onPay, pay
               <>
                 <div>The Bitcoin payment seen earlier is no longer visible. If your wallet shows it as sent, this order completes when it confirms; otherwise start a new order. Don’t send to this order’s address again.</div>
                 <Button onClick={() => onReorder(order)} className="bg-gradient-to-r from-indigo-600 to-purple-600">New order at today’s price</Button>
+              </>
+            ) : order.importedRecoveryOnly ? (
+              <>
+                <div>Imported recovery record: payment QR codes and addresses are disabled for imported Bitcoin orders. If you already sent a payment, this page will track it; otherwise start a new order.</div>
+                {btcUnchecked(order)
+                  ? <Button onClick={() => onReorder(order)} className="bg-gradient-to-r from-indigo-600 to-purple-600">New order at today’s price</Button>
+                  : staleActions}
               </>
             ) : order.rawStatus ? (
               <div>{rawStatusPause}</div>

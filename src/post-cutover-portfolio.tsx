@@ -1,0 +1,28 @@
+import {Button,Info} from './components';
+import {Icon,TokenIcon} from './icons';
+import {usePreview} from './store';
+import {BalanceAmount} from './live/exact-amount';
+import {useXiConfiguration} from './live/xiaero-config';
+import {useXiPosition} from './live/xiaero-position';
+import {walletDisplayValue} from './live/wallet-display';
+import {useLiqConfiguration,useLiqV3Position} from './live/liq-v3-view';
+import {AxiaeroInsight,AxiaeroRateNote} from './live/axiaero-view';
+import {UsdcNext72h} from './live/usdc-next-72h-view';
+
+export function PostCutoverPortfolio(){
+ const s=usePreview(),l=s.live!,config=useXiConfiguration(),position=useXiPosition(config.deployment,false),p=position.snapshot,liqConfig=useLiqConfiguration(),liqPosition=useLiqV3Position(liqConfig.deployment);
+ const rows=[...(liqConfig.deployment?[{name:'LIQ USDC staking',token:'LIQ',value:liqPosition.data?.balance,note:'USDC rewards · manage in LIQ',route:'liq' as const}]:[]),{name:'Liquid iAERO',token:'iAERO',value:walletDisplayValue(l,s.wallet,'iaero'),note:'Ready to stake',route:'earn' as const},{name:'USDC rewards staking',token:'xiAERO',value:p?.xi,note:'xiAERO · 1:1 staked iAERO',route:'earn' as const},{name:'Auto-compounding',token:'aXiAERO',value:p?.axi,note:<>aXiAERO shares <AxiaeroRateNote deployment={config.deployment}/></>,route:'earn' as const},{name:'Legacy LIQ staking',token:'LIQ',value:l.liqPosition?.balance,note:'Original reward tokens · manage in Legacy',route:'legacy' as const}];
+ return <div className="post-portfolio page-enter"><div className="post-heading post-heading-compact"><p className="eyebrow">EVERYTHING IN ITS PLACE</p><h1>Your portfolio.</h1><p>Your current staking positions, available USDC and wallet balances.</p></div>
+ {!s.connected?<div className="card post-connection"><Icon name="wallet" size={36}/><h2>A clear view starts here.</h2><p>Connect your wallet to see your balances and staking positions.</p><Button onClick={()=>s.setWalletDialog(true)}>Connect wallet</Button></div>:<>
+ <section className="post-portfolio-summary" aria-label="Current rewards"><article className="card"><TokenIcon token="USDC" size={32}/><span>iAERO staking USDC</span><strong><BalanceAmount value={p?.cash} decimals={6} symbol="USDC"/> <small>USDC</small></strong><Button onClick={()=>s.go('earn')}>Manage & claim</Button></article><article className="card" aria-label="LIQ staking USDC"><TokenIcon token="USDC" size={32}/><span>LIQ staking USDC</span><strong><BalanceAmount value={liqPosition.data?.earned} decimals={6} symbol="USDC"/> <small>USDC</small></strong><Button onClick={()=>s.go('liq')}>Manage & claim</Button></article><article className="card"><TokenIcon token="iAERO" size={32}/><span>iAERO in auto-compounding</span><strong><BalanceAmount value={p?.axiPrincipal} symbol="iAERO"/> <small>iAERO</small></strong><p>Underlying principal represented by your aXiAERO shares.</p></article><article className="card"><TokenIcon token="USDC" size={32}/><span>Reserved exit USDC</span><strong><BalanceAmount value={p?.exitCash} decimals={6} symbol="USDC"/> <small>USDC</small></strong><p>USDC reserved separately when you redeem compounding shares.</p>{p?.exitCash!==undefined&&p.exitCash>0n&&<button className="text-link" onClick={()=>s.go('earn')}>Claim in staking <Icon name="arrow" size={15}/></button>}</article></section>
+ <UsdcNext72h onBase={l.chainId===8453} xi={{shown:!!config.deployment||config.loading||!!config.error,data:p,reading:config.loading||position.loading}} liq={{shown:!!liqConfig.deployment||liqConfig.loading||!!liqConfig.error,data:liqPosition.data,reading:liqConfig.loading||!!liqPosition.reading}}/>
+ <section className="card post-position-list" aria-label="Current positions"><div className="post-section-heading"><h2>Your positions</h2><span>Base network</span></div>{rows.map(row=><div className="post-position-row" key={row.name}><TokenIcon token={row.token} size={35}/><div><strong>{row.name}</strong><small>{row.note}</small></div><span><BalanceAmount value={row.value} symbol={row.token}/><small>{row.token}</small></span><button className="icon-button" aria-label={'Manage '+row.name} onClick={()=>s.go(row.route)}><Icon name="up-right" size={18}/></button></div>)}</section>
+ {config.deployment&&<AxiaeroInsight deployment={config.deployment} variant="portfolio"/>}
+ {(config.error||position.error)&&<Info tone="amber">{config.error??position.error} <button className="text-link" onClick={()=>{if(!config.deployment||config.error)config.refresh();void s.liveControls?.refresh();}}>Refresh staking connection</button></Info>}
+ {(liqConfig.error||liqPosition.error||liqPosition.expired)&&<Info tone="amber">{liqConfig.error??liqPosition.error??'The LIQ observation expired.'} <button className="text-link" onClick={()=>{if(!liqConfig.deployment||liqConfig.error)liqConfig.refresh();liqPosition.refresh();}}>Refresh LIQ balance</button></Info>}
+ <div className="post-wallet-strip"><span>In your wallet</span>{([{symbol:'USDC',field:'usdc',decimals:6},{symbol:'AERO',field:'aero',decimals:18},{symbol:'LIQ',field:'liq',decimals:18}] as const).map(t=><span key={t.symbol}><TokenIcon token={t.symbol} size={20}/><BalanceAmount value={walletDisplayValue(l,s.wallet,t.field)} decimals={t.decimals} symbol={t.symbol}/><small>{t.symbol}</small></span>)}</div>
+ </>}
+ <div className="post-legacy-footnote"><Icon name="gift" size={18}/><p>Previous stiAERO and AutoVault positions are in <a href="#legacy" onClick={e=>{e.preventDefault();s.go('legacy');}}>Legacy staking & rewards <Icon name="arrow" size={14}/></a>.</p></div>
+ </div>;
+}
+export default PostCutoverPortfolio;

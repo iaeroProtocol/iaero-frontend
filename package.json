@@ -23,8 +23,10 @@
     "test:usability": "node scripts/usability-check.mjs",
     "test:browser:yield": "node scripts/yield-browser-check.mjs",
     "build:pages": "node scripts/build-pages.mjs",
+    "check:release": "node scripts/check-release-paths.mjs",
     "pages:build": "node scripts/build-pages.mjs --cloudflare",
-    "test:rift": "node --test test/restored-rift/*.test.mjs"
+    "test:rift": "node --test test/restored-rift/*.test.mjs",
+    "dev:post-cutover": "IAERO_LOCAL_PUBLIC_API=1 vite --host 127.0.0.1 --port 4381 --strictPort"
   },
   "dependencies": {
     "@tanstack/react-query": "5.90.10",

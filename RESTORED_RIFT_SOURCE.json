@@ -157,5 +157,27 @@
     "sha256": "d1b77d4cb8d4ab56acdc608ac1f9c2d4558e2cda162edac633addaf5b7734779",
     "change": "Adds recovery export of merged durable/in-memory facts and retained foreign records; original source hashes above remain provenance references.",
     "verification": "203 engine checks, including two new recovery regressions. Original repository unchanged."
+  },
+  "localQuoteCompatibilityRemediation": {
+    "at": "2026-11-05T09:33:07.561975+00:00",
+    "change": "Normalize Rift terminal delivery steps separately from venue legs. Existing route display already adds delivery; order creation, asset checks, recipient/refund validation and payment guards are unchanged.",
+    "reference": "https://www.rift.trade/docs/api/get-a-quote",
+    "files": [
+      {
+        "path": "frontend/src/restored/lib/rift/validate.ts",
+        "sha256": "f1b43171cee5a8fe04aca8612f887e50e6d65212dd77b5443e320c29d4a4e219"
+      },
+      {
+        "path": "frontend/src/restored/lib/rift/types.ts",
+        "sha256": "e9479ce61d3d9f408ee7f32b5dffff5a91f0915ab8317b10e9397d6faf4283e1"
+      }
+    ],
+    "verification": {
+      "riftTests": 207,
+      "frontendTests": 1069,
+      "typecheck": "PASS",
+      "independentReview": "No Medium or new actionable Low; evidence/build/deposit-v2-resumed/independent-review/RIFT_REVIEW.json"
+    },
+    "provenance": "Original source hashes above are retained. Public quote replay only; no order created and no production funds sent."
   }
 }

@@ -1,16 +1,32 @@
 import {isAddress,type Hash} from 'viem';
 import type {BaseClient} from './client';
+import {waitForTrackedReceipt} from './confirmation';
+import {canonicalReceipt} from './receipt-proof';
 
 type Anchor={number:bigint;hash:Hash};
 type KnownReceipt={transactionHash:Hash;blockNumber?:bigint;blockHash?:Hash;from?:string;to?:string};
 // A receipt can reach one provider node before another node's "latest" view.
 // Read subsequent balances/allowances and simulations at an explicit canonical
 // header at or after our confirmed transaction, without fabricating state.
+// [Release B, B3] How long the receipt that the sender's watcher just proved
+// canonical may be handed, once, to the same flow reading it back.
+export const PROVEN_RECEIPT_REUSE_MS=60000;
 export function receiptReadClient(source:BaseClient){
  let anchor:Anchor|undefined,incomplete=false,revision=0,scope=0,pending:Promise<any>|undefined,repairing:Promise<void>|undefined;
  const missing=new Set<string>();
  const known=new Map<string,KnownReceipt>();
  const validHash=(hash:unknown):hash is Hash=>typeof hash==='string'&&/^0x[0-9a-f]{64}$/i.test(hash)&&!/^0x0{64}$/i.test(hash);
+ // Successful receipts proven canonical by waitForTransactionReceipt in this
+ // scope. One later getTransactionReceipt for the same hash receives it
+ // instead of a second fetch and proof, while the remembered block (which a
+ // reconciliation would update) still matches it.
+ const proven=new Map<string,{receipt:any;at:number}>();
+ const reusable=(hash:unknown)=>{
+  if(typeof hash!=='string')return undefined;
+  const key=hash.toLowerCase(),entry=proven.get(key);if(!entry)return undefined;proven.delete(key);
+  const floor=known.get(key),r=entry.receipt;
+  return Date.now()-entry.at<=PROVEN_RECEIPT_REUSE_MS&&floor&&r.status==='success'&&r.transactionHash?.toLowerCase()===key&&typeof r.blockNumber==='bigint'&&floor.blockNumber===r.blockNumber&&validHash(r.blockHash)&&floor.blockHash?.toLowerCase()===r.blockHash.toLowerCase()?r:undefined;
+ };
  const remember=(receipt:any,hash:Hash)=>{
   if(receipt.status!=='success'||receipt.transactionHash?.toLowerCase()!==hash.toLowerCase())return;
   known.set(hash.toLowerCase(),{transactionHash:hash,blockNumber:receipt.blockNumber,blockHash:receipt.blockHash,from:receipt.from,to:receipt.to});
@@ -70,6 +86,8 @@ export function receiptReadClient(source:BaseClient){
   if(!required)return source.getBlock({blockTag:'latest'});
   for(let attempt=0;attempt<3;attempt++){
    try{
+    // [Release B, B2] Requested together, these two headers travel as one
+    // JSON-RPC batch on the page's relay transport (read-http-fetch.ts).
     const [latest,receiptBlock]=await Promise.all([source.getBlock({blockTag:'latest'}),source.getBlock({blockNumber:required.number})]);
     if(typeof latest.number!=='bigint'||latest.number<0n||receiptBlock.number!==required.number||!validHash(latest.hash))throw Error('Confirmed transaction header is invalid. Refresh before continuing.');
     if(receiptBlock.hash?.toLowerCase()!==required.hash.toLowerCase()||latest.number===required.number&&latest.hash?.toLowerCase()!==required.hash.toLowerCase()){
@@ -89,7 +107,19 @@ export function receiptReadClient(source:BaseClient){
   readContract:async(request:any)=>source.readContract(await pinned(request)),
   simulateContract:async(request:any)=>source.simulateContract(await pinned(request)),
   estimateContractGas:async(request:any)=>source.estimateContractGas(await pinned(request)),
-  waitForTransactionReceipt:async(request:any)=>{const startedIn=scope,receipt=await source.waitForTransactionReceipt(request);if(startedIn===scope)remember(receipt,request.hash);return receipt;},
+  getTransactionReceipt:async(request:any)=>{
+   const reused=reusable(request?.hash);if(reused)return reused;
+   const startedIn=scope,receipt=await source.getTransactionReceipt(request);
+   // Explicit recovery after reload is also a confirmation observation. Its
+   // next balance read must not fall below this receipt's canonical block.
+   if(startedIn===scope)remember(receipt,request.hash);
+   const verified=await canonicalReceipt(source,request.hash,receipt);
+   if(startedIn===scope)remember(verified,request.hash);
+   return verified;
+  },
+  waitForTransactionReceipt:async(request:any)=>{const startedIn=scope,receipt=await waitForTrackedReceipt(source,request);if(startedIn===scope)remember(receipt,request.hash);const verified=await canonicalReceipt(source,request.hash,receipt);if(startedIn===scope){remember(verified,request.hash);
+   if(verified.status==='success'&&typeof request.hash==='string'){const key=request.hash.toLowerCase();proven.delete(key);proven.set(key,{receipt:verified,at:Date.now()});if(proven.size>8)proven.delete(proven.keys().next().value!);}}
+   return verified;},
  } as BaseClient;
- return {client,remember,reconcile,reset:()=>{anchor=undefined;incomplete=false;missing.clear();known.clear();scope++;revision++;pending=undefined;repairing=undefined;},anchor:()=>anchor};
+ return {client,remember,reconcile,reset:()=>{anchor=undefined;incomplete=false;missing.clear();known.clear();proven.clear();scope++;revision++;pending=undefined;repairing=undefined;},anchor:()=>anchor};
 }

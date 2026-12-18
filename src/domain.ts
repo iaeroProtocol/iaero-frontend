@@ -7,7 +7,7 @@ export const SAMPLE_AERO_PRICE = 644_000n;
 export const SAMPLE_APR_BPS = 2264n;
 export const DEMO_STORAGE_KEY = 'iaero.saero.design-preview.v1';
 
-export type Page = 'overview' | 'earn' | 'deposit' | 'get' | 'portfolio';
+export type Page = 'overview' | 'earn' | 'deposit' | 'get' | 'portfolio' | 'legacy' | 'liq';
 export type Activity = {id:string; title:string; token:string; amount:string; direction:'in'|'out'; time:number;hash?:`0x${string}`};
 export type DemoWallet = {
   aero:bigint; iaero:bigint; staked:bigint; autoStaked:bigint; usdc:bigint;
@@ -16,8 +16,8 @@ export type DemoWallet = {
 };
 export type RewardLeg={token:`0x${string}`;symbol:string;decimals:number|null;epoch:bigint;amount:bigint};
 export type ActionResult={noAction?:string;hashes:`0x${string}`[];received?:{token:`0x${string}`;amount:bigint}[]};
-export type ActionKind = 'stake'|'unstake'|'autoStake'|'autoUnstake'|'claim'|'autoClaim'|'mint'|'nft'|'buy'|'legacyClaim'|'legacyClaimMany'|'legacyWithdraw'|'legacyStake'|'oldAutoClaim'|'oldAutoWithdraw'|'liqStake'|'liqWithdraw'|'liqClaim'|'liqClaimMany'|'collateralWrap'|'collateralRedeem'|'collateralClaim';
-export type Action = {kind:ActionKind; amount:bigint; title:string; description:string; source:string; target:string; approval:boolean; nftId?:string;tokenAddress?:`0x${string}`;tokenSymbol?:string;tokenDecimals?:number|null;epoch?:bigint;epochs?:bigint[];minNetOut?:bigint;rewardLegs?:RewardLeg[];minShares?:bigint;maxUSDC?:bigint;minPrincipal?:bigint;minUSDC?:bigint;previewIaeroOut?:bigint;previewLiqOut?:bigint};
+export type ActionKind = 'stake'|'unstake'|'autoStake'|'autoUnstake'|'claim'|'autoClaim'|'mint'|'nft'|'buy'|'legacyClaim'|'legacyClaimMany'|'legacyWithdraw'|'legacyStake'|'oldAutoClaim'|'oldAutoWithdraw'|'liqStake'|'liqWithdraw'|'liqClaim'|'liqClaimMany'|'collateralWrap'|'collateralRedeem'|'collateralClaim'|'liqV3Stake'|'liqV3Withdraw'|'liqV3Claim';
+export type Action = {legacyRewardRecord?:import('./live/legacy-liq-preservation').LegacyRewardRecordAck;liqDeployment?:import('./protocol/liq-v3-deployment').LiqDeployment;kind:ActionKind; amount:bigint; title:string; description:string; source:string; target:string; approval:boolean; nftId?:string;tokenAddress?:`0x${string}`;tokenSymbol?:string;tokenDecimals?:number|null;epoch?:bigint;epochs?:bigint[];minNetOut?:bigint;rewardLegs?:RewardLeg[];minShares?:bigint;maxUSDC?:bigint;minPrincipal?:bigint;minUSDC?:bigint;migrationDeployment?:import('./live/xiaero-client').XiDeployment;previewIaeroOut?:bigint;previewLiqOut?:bigint};
 
 export function initialWallet(now = Math.floor(Date.now()/1000)):DemoWallet {
   return {aero:2500n*UNIT, iaero:86505n*UNIT/10n, staked:42500n*UNIT,
@@ -83,7 +83,7 @@ export function applyAction(wallet:DemoWallet,action:Action,now=Math.floor(Date.
     if(n>availableFor(action.kind,w))throw Error('Your balance changed. Review the amount and try again.');
   }
   switch(action.kind){
-    case 'collateralWrap':case 'collateralRedeem':case 'collateralClaim':case 'liqStake':case 'liqWithdraw':case 'liqClaim':case 'liqClaimMany':throw Error('This position action is available in the live contract app.');
+    case 'liqV3Stake':case 'liqV3Withdraw':case 'liqV3Claim':case 'collateralWrap':case 'collateralRedeem':case 'collateralClaim':case 'liqStake':case 'liqWithdraw':case 'liqClaim':case 'liqClaimMany':throw Error('This position action is available in the live contract app.');
     case 'stake':return {...w,iaero:w.iaero-n,staked:w.staked+n};
     case 'unstake':return {...w,iaero:w.iaero+n,staked:w.staked-n};
     case 'autoStake':return {...w,iaero:w.iaero-n,autoStaked:w.autoStaked+n};

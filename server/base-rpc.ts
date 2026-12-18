@@ -3,6 +3,8 @@ import {createReadRpcFetch} from './read-rpc-fetch.ts';
 const readRpcFetch=createReadRpcFetch({alchemyBurst:true,states:new Map()});
 import {allowApiRequest,configuredBaseReads,clientAddressResolver} from './access-policy.ts';
 import {liqYield} from './liq-yield.ts';
+import {withLiqV3YieldBasis,liqYieldReadFetch} from './liq-v3-yield-basis.ts';
+import liqConfiguration from '../public/liq-v3-config.json' with {type:'json'};
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import type {IncomingMessage,ServerResponse} from 'node:http';
@@ -17,8 +19,11 @@ import deployment from '../config/saero.deployment.json' with {type:'json'};
 import {inspectBootstrap} from './bootstrap.ts';
 import {legacyHistory,syncLegacyHistory} from './legacy-history.ts';
 import {checkQuoteServiceResponse,SweepQuoteError} from './sweep-quote.ts';
+import {AXIAERO_HISTORY_PATH,HistoryRequestError,parseHistoryQuery,readAxiaeroHistory} from './axiaero-history.ts';
+import {AXIAERO_PUBLIC_PATH,readPublicAxiaeroReport} from './axiaero-public.ts';
 
 import {canonicalReadRequest,scrubReadResponse as scrub} from './read-rpc-policy.ts';
+import {readBoundedJson} from './read-rpc-relay.ts';
 export {canonicalReadRequest} from './read-rpc-policy.ts';
 const json=(value:unknown)=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v);
 let settings:Promise<string[]>|undefined;
@@ -43,7 +48,7 @@ async function bounded<T>(run:()=>Promise<T>){
   if(active>=6){if(waiting.length>=100)throw Error('Read service is busy.');await new Promise<void>(r=>waiting.push(r));}else active++;
   try{return await run();}finally{const next=waiting.shift();if(next)next();else active--;}
 }
-let bootCache:{at:number;data:any}|undefined,bootInFlight:Promise<any>|undefined;
+let bootCache:{at:number;data:any}|undefined,bootInFlight:Promise<any>|undefined,axiPublicCache:{expiresAt:number;data:any}|undefined,axiPublicInFlight:Promise<any>|undefined;
 const valueCache=new Map<string,{at:number;pending:Promise<TokenValue>}>();
 async function readBootstrap(){
   const urls=await rpcSettings();
@@ -66,18 +71,47 @@ export function baseApiMiddleware(options:{publicOrigin?:string;collect?:boolean
     const initial=setTimeout(tick,10000);initial.unref();yieldTimer=setInterval(tick,300000);yieldTimer.unref();
   }
   return async(req:IncomingMessage,res:ServerResponse,next:()=>void)=>{
-    const path=req.url?.split('?')[0];if(!['/api/base','/api/contracts','/api/sweep/quote','/api/rewards/value','/api/liq-yield','/api/protocol-yield','/api/protocol-yield/history','/api/rift/holdings','/api/legacy-history'].includes(path??''))return next();
-    const respond=(status:number,body:unknown)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(json(body));};
+    const path=req.url?.split('?')[0];if(!['/api/base','/api/contracts','/api/sweep/quote','/api/rewards/value','/api/liq-yield','/api/protocol-yield','/api/protocol-yield/summary','/api/protocol-yield/history','/api/rift/holdings','/api/legacy-history',AXIAERO_HISTORY_PATH,AXIAERO_PUBLIC_PATH].includes(path??''))return next();
+    const respond=(status:number,body:unknown)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(req.method==='HEAD'?'':json(body));};
+    const isGetOrHead=req.method==='GET'||req.method==='HEAD';
     try{
-      const host=req.headers.host??'';
-      if(!allowApiRequest(host,req.headers.origin,options.publicOrigin))return respond(403,{error:'Local same-origin requests only.'});
-      if(path==='/api/liq-yield'){if(req.method!=='GET')return respond(405,{error:'GET only.'});return respond(200,await liqYield(()=>publicBootstrap()));}
-      if(path==='/api/legacy-history'){if(req.method!=='GET')return respond(405,{error:'GET only.'});void rpcSettings().then(syncLegacyHistory).catch(()=>{});return respond(200,await legacyHistory()??{status:'INDEXING',complete:false});}
-      if(path==='/api/rift/holdings'){if(req.method!=='GET')return respond(405,{error:'GET only.'});const {GET}=await import('./rift-holdings.ts'),request=Object.assign(new Request('http://'+host+req.url,{headers:{'x-forwarded-for':clientAddress(req)}}),{nextUrl:new URL('http://'+host+req.url)}),reply=await GET(request);res.statusCode=reply.status;reply.headers.forEach((v,k)=>res.setHeader(k,v));res.end(await reply.text());return;}
-      if(path==='/api/protocol-yield'||path==='/api/protocol-yield/history'){
+      const host=req.headers.host??'',fetchSite=typeof req.headers['sec-fetch-site']==='string'?req.headers['sec-fetch-site'].toLowerCase():undefined;
+      if(!allowApiRequest(host,req.headers.origin,options.publicOrigin)||fetchSite&&fetchSite!=='same-origin'&&fetchSite!=='none')return respond(403,{error:'Local same-origin requests only.'});
+      if(path===AXIAERO_PUBLIC_PATH){
+        if(!isGetOrHead)return respond(405,{error:'GET only.'});
+        if(axiPublicCache&&Date.now()<axiPublicCache.expiresAt)return respond(200,axiPublicCache.data);
+        axiPublicInFlight??=(async()=>{
+          const urls=await rpcSettings();
+          const readOne=(rpcUrl:string)=>bounded(()=>readPublicAxiaeroReport(createPublicClient({chain:base,transport:http(rpcUrl,{timeout:20000,retryCount:0,batch:{batchSize:6,wait:0},fetchFn:readRpcFetch}),ccipRead:false}) as any));
+          const isDegraded=(v:any)=>!!(v?.yields?.realized&&'error' in v.yields.realized);
+          const at=Date.now();
+          let data:any,usedPrimary=true;
+          try{data=await readOne(urls[0]);}
+          catch(err){if(urls.length<2)throw err;usedPrimary=false;data=await readOne(urls[1]);}
+          if(usedPrimary&&isDegraded(data)&&urls.length>=2){
+            try{const alt=await readOne(urls[1]);if(!isDegraded(alt))data=alt;}catch{/* Keep primary degraded report for short retry TTL. */}
+          }
+          axiPublicCache={expiresAt:isDegraded(data)?Math.min(Date.now()+5000,at+105000):at+60000,data};
+          return data;
+        })().finally(()=>{axiPublicInFlight=undefined;});
+        return respond(200,await axiPublicInFlight);
+      }
+      if(path===AXIAERO_HISTORY_PATH){
         if(req.method!=='GET')return respond(405,{error:'GET only.'});
+        let query;try{query=parseHistoryQuery(new URL(req.url!,'http://'+host).searchParams);}catch{return respond(400,{error:'Invalid aXiAERO history request.'});}
+        const [url]=await rpcSettings(),client=createPublicClient({chain:base,transport:http(url,{timeout:20000,retryCount:0,batch:{batchSize:10,wait:0},fetchFn:readRpcFetch}),ccipRead:false});
+        try{return respond(200,await bounded(()=>readAxiaeroHistory((method,params)=>client.request({method,params} as any),query)));}
+        catch(error){if(error instanceof HistoryRequestError)return respond(error.status,{error:error.message});throw error;}
+      }
+      if(path==='/api/liq-yield'){if(!isGetOrHead)return respond(405,{error:'GET only.'});return respond(200,await liqYield(async()=>{const boot=await publicBootstrap(),budgetFetch=liqYieldReadFetch(readRpcFetch);return withLiqV3YieldBasis(boot,(await rpcSettings()).map(url=>createPublicClient({chain:base,transport:http(url,{timeout:20000,retryCount:0,fetchFn:budgetFetch}),ccipRead:false})),liqConfiguration);}));}
+      if(path==='/api/legacy-history'){if(!isGetOrHead)return respond(405,{error:'GET only.'});void rpcSettings().then(syncLegacyHistory).catch(()=>{});return respond(200,await legacyHistory()??{status:'INDEXING',complete:false});}
+      if(path==='/api/rift/holdings'){if(req.method!=='GET')return respond(405,{error:'GET only.'});const {GET}=await import('./rift-holdings.ts'),request=Object.assign(new Request('http://'+host+req.url,{headers:{'x-forwarded-for':clientAddress(req)}}),{nextUrl:new URL('http://'+host+req.url)}),reply=await GET(request);res.statusCode=reply.status;reply.headers.forEach((v,k)=>res.setHeader(k,v));res.end(await reply.text());return;}
+      if(path==='/api/protocol-yield'||path==='/api/protocol-yield/summary'||path==='/api/protocol-yield/history'){
+        if(!isGetOrHead)return respond(405,{error:'GET only.'});
         if(path.endsWith('/history')){res.setHeader('Content-Disposition','attachment; filename="iaero-protocol-yield-history.json"');return respond(200,await yieldHistory());}
-        return respond(200,await protocolYield(await rpcSettings(),()=>publicBootstrap()));
+        const report=await protocolYield(await rpcSettings(),()=>publicBootstrap());
+        if(path==='/api/protocol-yield/summary')return respond(200,{...report,assets:[],claims:[],realised:undefined,chainTotals:undefined,receivedHistory:undefined});
+        return respond(200,report);
       }
       if(path==='/api/rewards/value'){
         if(req.method!=='GET')return respond(405,{error:'GET only.'});
@@ -89,7 +123,7 @@ export function baseApiMiddleware(options:{publicOrigin?:string;collect?:boolean
           const pending=estimateTokenValue(input,{usdc:registry.legacy.USDC as `0x${string}`,weth:registry.legacy.WETH as `0x${string}`},async(token,amount)=>{
             const url=new URL(registry.sweep.quoteEndpoint);
             for(const [name,value] of Object.entries({chainId:'8453',sellToken:token,sellAmount:amount.toString(),buyToken:registry.legacy.USDC,taker:registry.sweep.swapper,recipient:registry.sweep.swapper,slippageBps:'100'}))url.searchParams.set(name,value);
-            return bounded(async()=>{const r=await fetch(url,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Quote unavailable');return r.json();});
+            return bounded(async()=>{const r=await fetch(url,{signal:AbortSignal.timeout(10000),redirect:'manual'});if(r.status>=300&&r.status<400){await r.body?.cancel();throw Error('Quote redirect refused');}if(!r.ok){await r.body?.cancel();throw Error('Quote unavailable');}return readBoundedJson(r,1_000_000);});
           });
           cached={at:Date.now(),pending};valueCache.set(key,cached);if(valueCache.size>1024)valueCache.delete(valueCache.keys().next().value!);
         }
@@ -108,14 +142,17 @@ export function baseApiMiddleware(options:{publicOrigin?:string;collect?:boolean
         const upstream=new URL(registry.sweep.quoteEndpoint);
         for(const [key,value] of Object.entries({chainId:'8453',sellToken,sellAmount,buyToken,taker:registry.sweep.swapper,recipient:registry.sweep.swapper,slippageBps:String(slippage)}))upstream.searchParams.set(key,value);
         if(txOrigin)upstream.searchParams.set('txOrigin',txOrigin);
-        const quote=await bounded(async()=>{const r=await fetch(upstream,{signal:AbortSignal.timeout(25000)});const data=await r.json().catch(()=>null);checkQuoteServiceResponse(r.status,data);return data;});
-        if(quote.liquidityAvailable===false||!quote.transaction?.data||!isAddress(quote.transaction.to)||String(quote.sellAmount)!==sellAmount||!/^\d+$/.test(String(quote.buyAmount))||BigInt(quote.buyAmount)<=0n||BigInt(quote.transaction.value??'0')!==0n)return respond(422,{code:'INVALID_EXECUTABLE_QUOTE',error:'The service did not return a valid executable quote.'});
+        const quote=await bounded(async()=>{const r=await fetch(upstream,{signal:AbortSignal.timeout(25000),redirect:'manual'});if(r.status>=300&&r.status<400){await r.body?.cancel();throw Error('Quote redirect refused');}const data=await readBoundedJson(r,1_000_000).catch(()=>null);checkQuoteServiceResponse(r.status,data);return data;});
+        const txData=quote.transaction?.data,txValue=quote.transaction?.value===undefined||quote.transaction?.value===null?'0':String(quote.transaction.value),minBuy=quote.minBuyAmount===undefined||quote.minBuyAmount===null?'0':String(quote.minBuyAmount);
+        if(quote.liquidityAvailable===false||typeof txData!=='string'||!/^0x(?:[0-9a-f]{2})+$/i.test(txData)||txData.length>131074||!isAddress(quote.transaction?.to)||String(quote.sellAmount)!==sellAmount||!/^\d{1,78}$/.test(String(quote.buyAmount))||BigInt(quote.buyAmount)<=0n||BigInt(quote.buyAmount)>=2n**256n||!/^(?:0|0x0+)$/i.test(txValue)||!/^\d{1,78}$/.test(minBuy)||BigInt(minBuy)>BigInt(quote.buyAmount))return respond(422,{code:'INVALID_EXECUTABLE_QUOTE',error:'The service did not return a valid executable quote.'});
         if(quote.sellToken&&String(quote.sellToken).toLowerCase()!==sellToken.toLowerCase()||quote.buyToken&&String(quote.buyToken).toLowerCase()!==buyToken.toLowerCase())return respond(422,{code:'INVALID_EXECUTABLE_QUOTE',error:'Quote tokens do not match the requested swap.'});
-        return respond(200,{sellToken,sellAmount,buyToken,buyAmount:String(quote.buyAmount),minBuyAmount:String(quote.minBuyAmount??'0'),taker:registry.sweep.swapper,recipient:registry.sweep.swapper,transaction:{to:quote.transaction.to,data:quote.transaction.data,value:'0'},quotedAt:Date.now()});
+        return respond(200,{sellToken,sellAmount,buyToken,buyAmount:String(quote.buyAmount),minBuyAmount:minBuy,taker:registry.sweep.swapper,recipient:registry.sweep.swapper,transaction:{to:quote.transaction.to,data:txData,value:'0'},quotedAt:Date.now()});
       }
       if(path==='/api/contracts'){
-        if(req.method!=='GET')return respond(405,{error:'GET only.'});
-        return respond(200,await publicBootstrap());
+        if(!isGetOrHead)return respond(405,{error:'GET only.'});
+        const data=await publicBootstrap();
+        if(new URL(req.url!,'http://'+host).searchParams.get('compact')==='1'){const {tokenFilter:_omit,...compact}=data;return respond(200,compact);}
+        return respond(200,data);
       }
       if(req.method!=='POST')return respond(405,{error:'POST only.'});
       let body='';for await(const chunk of req){body+=chunk;if(body.length>100000)throw Error('Request too large.');}
@@ -123,8 +160,9 @@ export function baseApiMiddleware(options:{publicOrigin?:string;collect?:boolean
       await publicBootstrap();
       const [url]=await rpcSettings();
       const result=await bounded(async()=>{
-        const response=await readRpcFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:canonical,signal:AbortSignal.timeout(25000)});
-        if(!response.ok)throw Error('Base connection unavailable.');return scrub(await response.json());
+        const response=await readRpcFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:canonical,redirect:'manual',signal:AbortSignal.timeout(25000)});
+        if(response.status>=300&&response.status<400||!response.ok){await response.body?.cancel();throw Error('Base connection unavailable.');}
+        return scrub(await readBoundedJson(response,4_000_000));
       });
       respond(200,result);
     }catch(error){

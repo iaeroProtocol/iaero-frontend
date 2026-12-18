@@ -1,4 +1,4 @@
-import {encodeAbiParameters,parseAbi,type Address} from 'viem';
+import {maxUint256,encodeAbiParameters,parseAbi,type Address} from 'viem';
 import type {BaseClient,ExecutionContext} from './client';
 import type {Bootstrap} from './types';
 import type {Action} from '../domain';
@@ -33,7 +33,7 @@ export function newActionTarget(action:Action,c:SaeroAddresses):Address{return a
 export async function executeNew(context:ExecutionContext,action:Action,send:Sender){
  const {client,state}=context,boot=state.boot!,c=config(boot),user=state.address!,hashes:`0x${string}`[]=[];
  const read=(address:Address,abi:readonly unknown[],fn:string,args:unknown[]=[]):Promise<any>=>client.readContract({address,abi,functionName:fn,args} as any);
- const approve=async(token:Address,spender:Address,amount:bigint)=>{const allowance=await read(token,STAKING_ERC20_ABI,'allowance',[user,spender]);if(allowance<amount)hashes.push(await send(token,STAKING_ERC20_ABI,'approve',[spender,amount]));};
+ const approve=async(token:Address,spender:Address,amount:bigint)=>{const allowance=await read(token,STAKING_ERC20_ABI,'allowance',[user,spender]);if(allowance<amount)hashes.push(await send(token,STAKING_ERC20_ABI,'approve',[spender,maxUint256]));};
  if(action.kind==='mint'){
   const s=await readVault(client as unknown as ReadClient,c);requireIntake(s);const closed=depositClosedReason(s);if(closed)throw Error(closed);const q=previewDeposit(s,action.amount);await readEmissionQuote(client,boot,q.iAeroOut);await approve(s.aero,c.svault,action.amount);const fresh=await readVault(client as unknown as ReadClient,c);requireIntake(fresh);const freshClosed=depositClosedReason(fresh);if(freshClosed)throw Error(freshClosed);previewDeposit(fresh,action.amount);hashes.push(await send(c.svault,VAULT_ABI,'deposit',[action.amount]));
  }else if(action.kind==='nft'){

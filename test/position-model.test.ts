@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {positionSummary,connectionLabel} from '../src/live/position-model';
+import {positionSummary,connectionLabel,fundedXiYield} from '../src/live/position-model';
 const wallet={iaero:100n,legacyStake:20n} as any;
 function live(){return {known:{iaero:true,legacyStake:true},oldAutoShares:3n,boot:{newStackReady:true,newStack:{configured:true,addresses:{streamAutoVault:'auto',stakedCollateral:'wrapper'},optionalErrors:[]}},newPosition:{stream:{balance:7n},auto:{shares:11n},collateral:{shares:5n,principal:10n}}} as any;}
 it('counts wrapped underlying principal rather than adding both wrapper shares and receipts',()=>{expect(positionSummary(live(),wallet)).toMatchObject({total:151n,complete:true});});
@@ -10,3 +10,11 @@ it('keeps optional contract verification failures visible in principal scope',()
 it('reports no invented zero when every principal read is unavailable',()=>{const l=live();l.known={};l.oldAutoShares=undefined;l.newPosition=undefined;expect(positionSummary(l,wallet)).toMatchObject({total:undefined,complete:false});});
 
 it('keeps LIQ stake outside the iAERO principal total',()=>{const l=live();l.liqPosition={balance:1000000n};expect(positionSummary(l,wallet)).toMatchObject({total:151n,complete:true});});
+
+
+it('counts xiAERO and the iAERO underlying aXiAERO exactly once',()=>{const l=live();l.boot.newStackReady=false;l.boot.newStack.configured=false;expect(positionSummary(l,wallet,{enabled:true,snapshot:{iaero:100n,xi:20n,axi:5n,axiPrincipal:10n,legacyPrincipal:20n,legacyAutoShares:3n,block:123n,at:0}})).toMatchObject({total:153n,complete:true});});
+it('does not substitute compounding shares when underlying is unknown',()=>{const l=live();l.boot.newStackReady=false;l.boot.newStack.configured=false;expect(positionSummary(l,wallet,{enabled:true,snapshot:{iaero:100n,xi:20n,axi:500n,legacyPrincipal:20n,legacyAutoShares:3n,block:123n,at:0}})).toMatchObject({total:143n,complete:false});});
+it('does not double count stale legacy balances after a same-block new stake read',()=>{const l=live();l.boot.newStackReady=false;l.boot.newStack.configured=false;expect(positionSummary(l,wallet,{enabled:true,snapshot:{iaero:100n,xi:40n,axiPrincipal:10n,legacyPrincipal:0n,legacyAutoShares:3n,block:124n,at:0}})).toMatchObject({total:153n,complete:true});});
+it('never fills missing same-block principal with a stale legacy observation',()=>{const l=live();l.boot.newStackReady=false;l.boot.newStack.configured=false;expect(positionSummary(l,wallet,{enabled:true,snapshot:{iaero:100n,xi:40n,axiPrincipal:10n,block:124n,at:0}})).toMatchObject({total:150n,complete:false});});
+it('uses the actual xiAERO stream precision and current market price for funded APR',()=>{const l=live(),now=1000000;l.boot.metrics={market:{aeroPriceUsdcWad:'1000000000000000000',iaeroPegWad:'1000000000000000000',blockTimestamp:now}};const snapshot={timestamp:now,totalStaked:100n*10n**18n,periodFinish:BigInt(now+86400),rewardRate:10n**30n,precision:10n**30n,block:1n,at:0};expect(fundedXiYield(l,snapshot).apr).toBeCloseTo(31.536);l.boot.metrics.market.aeroPriceUsdcWad='invalid';expect(fundedXiYield(l,snapshot).apr).toBeNull();l.boot.metrics.market.aeroPriceUsdcWad='1000000000000000000';l.boot.metrics.market.blockTimestamp=now-3601;expect(fundedXiYield(l,snapshot).apr).toBeNull();});
+it('distinguishes an unfunded stream from unavailable funding reads',()=>{const l=live();l.boot.metrics={};expect(fundedXiYield(l,{timestamp:1000,totalStaked:1n,periodFinish:0n,rewardRate:0n,precision:10n**30n,block:1n,at:0})).toMatchObject({apr:0,reason:'No new-pool protocol stream has been funded yet.'});expect(fundedXiYield(l,{timestamp:1000,block:1n,at:0}).apr).toBeNull();});

@@ -113,7 +113,7 @@
  .dashboard-position-row .token-icon{display:none}
  .dashboard-wallet-actions{grid-template-columns:1fr}
 }
-@media(max-width:640px){
+@media(max-width:700px){
  .overview-dashboard .dashboard-hero{height:208px;border-radius:17px;margin-bottom:22px}
  .dashboard-hero .hero-copy{padding:20px;width:75%;max-width:310px}
  .dashboard-hero .hero-eyebrow{font-size:.75rem;margin-bottom:9px;letter-spacing:.14em}
@@ -192,7 +192,7 @@
 .dashboard-yield-grid>.dashboard-liq-yield{margin-top:0}
 .dashboard-learn-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.8125rem;color:var(--muted);margin:12px 0}
 .dashboard-learn-row>.text-link{font-size:.8125rem;min-height:44px}
-@media(max-width:640px){
+@media(max-width:700px){
  .overview-dashboard .dashboard-hero{height:184px}
  .dashboard-hero .hero-copy{padding:17px 20px;width:80%;max-width:none}
  .dashboard-hero h1{font-size:1.8125rem;max-width:none;line-height:1.08;margin-bottom:9px}

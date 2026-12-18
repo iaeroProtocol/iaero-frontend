@@ -8,12 +8,19 @@ import worker,{collectScheduled,parseRpcSources} from '../worker/index';
 import {yieldPosition} from '../server/yield-engine';
 import {addClaim,addSnapshot,type YieldClaim} from '../src/protocol-data/yield-model';
 import {exportProtocolHistory,protocolDataUrl} from '../src/protocol-data/api';
+import {realisedReport} from './helpers/realised-report';
 const h='0x'+'11'.repeat(32),token='0x'+'22'.repeat(20),now=1793000000000;
 const claim=(id:string):YieldClaim=>({id,chainId:8453,block:'1',blockHash:h,timestamp:now/1000,transactionHash:h,logIndex:1,manager:token,recipient:token,token,amount:'1',decimals:6,symbol:'USDC',kind:'fees',programId:null,valueUsdcWad:'1000000000000',valuation:'exact-usdc',providers:2});
 let mf:Miniflare,db:YieldDB,folder:string;const make=()=>new Miniflare({modules:true,script:'export default {fetch(){return new Response("local D1 test")}}',compatibilityDate:'2026-07-30',d1Databases:{YIELD_DB:'local-yield'},d1Persist:folder});
 beforeAll(async()=>{folder=await mkdtemp(join(tmpdir(),'iaero-d1-'));mf=make();db=await mf.getD1Database('YIELD_DB') as unknown as YieldDB;const sql=(await Promise.all(['0001_yield.sql','0002_claim_assessments.sql'].map(f=>readFile('worker/migrations/'+f,'utf8')))).join('\n');for(const statement of sql.split(/;\s*\n/).filter(s=>s.trim()))await db.exec(statement+';');},30000);
 afterAll(async()=>{await mf?.dispose();});
 describe('real local D1 shared history',()=>{
+ it('retains receipt-scan checkpoints and the fair pricing cursor across a D1 reopen without rewriting claims',async()=>{
+  const store=new D1YieldStore(db,'realised-cache','writer',()=>now),report=realisedReport(now);await store.acquire();
+  await store.update(async state=>{addClaim(state,claim('preserved'));state.cursors['8453']={block:'123',hash:report.blockHash,timestamp:report.windowEnd,fromBlock:'1',providers:1,complete:true,gauges:[],historicalPriceCursor:'preserved',realised:report};});await store.release();
+  const restored=await new D1YieldStore(db,'realised-cache','reader',()=>now).load();
+  expect(restored.cursors['8453'].realised).toEqual(report);expect(restored.cursors['8453'].historicalPriceCursor).toBe('preserved');expect(restored.claims).toEqual([claim('preserved')]);
+ });
  it('retains recent price provenance after an unpriced tick and durable reopen',async()=>{
   const store=new D1YieldStore(db,'recent-prices','writer',()=>now);store.prepare(now/1000-3*86400,[8453]);await store.acquire();
   await store.update(async s=>{for(const priced of [true,false])addSnapshot(s,{id:priced?'last-price':'new-unpriced',timestamp:now/1000-(priced?2400:1200),recordedAt:now-(priced?60000:0),backingAero:'100',tvlUsdcWad:'1000',assets:[{chainId:8453,token,amount:'2',decimals:6,symbol:'TOKEN',valueUsdcWad:priced?'6000000000000000000':null,...(priced?{price:{source:'market-reference' as const,observedAt:now/1000-60,reference:'base:'+token,carriedForward:false}}:{})}],pendingComplete:true,chains:[8453],errors:[]});});await store.release();

@@ -12,8 +12,26 @@ export type Store={
   reset:()=>void;theme:'light'|'dark';toggleTheme:()=>void;
 };
 export const Context=createContext<Store|null>(null);
-const allowedPages:Page[]=['overview','earn','deposit','get','portfolio'];
-export const pageFromHash=():Page=>{const p=window.location.hash.slice(1) as Page;return allowedPages.includes(p)?p:'overview';};
+const allowedPages:Page[]=['earn','overview','deposit','get','portfolio','legacy','liq'];
+export const parsePageHash=(hash:string,fallback:Page='earn'):Page=>{
+  const raw=hash.replace(/^#/,'').split('?')[0].trim().toLowerCase();
+  if(raw==='main-content')return fallback;
+  return allowedPages.includes(raw as Page)?raw as Page:'earn';
+};
+export const pageFromHash=(fallback:Page='earn'):Page=>{
+  if(typeof window==='undefined')return 'earn';
+  if(window.location.hash)return parsePageHash(window.location.hash,fallback);
+  const seg=window.location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0].toLowerCase();
+  return allowedPages.includes(seg as Page)?seg as Page:'earn';
+};
+export function initialTheme():'light'|'dark'{
+  try{
+    const saved=localStorage.getItem('iaero.preview.theme');
+    if(saved==='dark'||saved==='light')return saved;
+    if(typeof document!=='undefined'&&document.documentElement.dataset.theme==='dark')return 'dark';
+    return typeof window!=='undefined'&&window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light';
+  }catch{return 'light';}
+}
 
 export function PreviewProvider({children}:{children:ReactNode}){
   const [restored]=useState(restoreWallet);
@@ -22,14 +40,14 @@ export function PreviewProvider({children}:{children:ReactNode}){
   const [flags,setFlags]=useState<PreviewFlags>({paused:false,rewardsUnavailable:false,nftEnabled:false});
   const [walletDialog,setWalletDialog]=useState(false),[action,setAction]=useState<Action|null>(null);
   const [toast,setToast]=useState('');
-  const [theme,setTheme]=useState<'light'|'dark'>(()=>{try{return localStorage.getItem('iaero.preview.theme')==='dark'?'dark':'light';}catch{return 'light';}});
+  const [theme,setTheme]=useState<'light'|'dark'>(initialTheme);
   const current=useRef({wallet,activities,flags,connected});current.current={wallet,activities,flags,connected};
   const pending=useRef(false),generation=useRef(0);
   useEffect(()=>{const tick=setInterval(()=>setClock(Math.floor(Date.now()/1000)),1000);return()=>clearInterval(tick);},[]);
-  useEffect(()=>{const onHash=()=>setPage(pageFromHash());window.addEventListener('hashchange',onHash);return()=>window.removeEventListener('hashchange',onHash);},[]);
+  useEffect(()=>{const onHash=()=>setPage(prev=>pageFromHash(prev));window.addEventListener('hashchange',onHash);window.addEventListener('popstate',onHash);return()=>{window.removeEventListener('hashchange',onHash);window.removeEventListener('popstate',onHash);};},[]);
   useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('iaero.preview.theme',theme);}catch{}},[theme]);
   useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),5000);return()=>clearTimeout(timer);},[toast]);
-  const go=(p:Page)=>{setPage(p);window.location.hash=p;window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
+  const go=(p:Page)=>{setPage(p);if(window.location.pathname!=='/'){try{window.history.pushState(null,'','/'+window.location.search+'#'+p);}catch{window.location.hash=p;}}else window.location.hash=p;window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
   const connect=()=>{setConnected(true);setWalletDialog(false);saveWallet(wallet,activities);setToast('Demo wallet loaded. All balances and actions are local.');};
   const disconnect=()=>{if(pending.current)return;setConnected(false);setAction(null);try{localStorage.removeItem(DEMO_STORAGE_KEY);}catch{}setToast('Demo wallet disconnected.');};
   const reset=()=>{

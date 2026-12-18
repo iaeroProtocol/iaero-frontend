@@ -1,5 +1,5 @@
 import {quoteIaeroRoute,quoteAeroIaeroRoute,encodeAeroIaeroRoute} from './iaero-route';
-import {decodeEventLog,decodeFunctionResult,encodeAbiParameters,encodeFunctionData,formatUnits,getAddress,isAddress,parseAbi,type Address,type Hash} from 'viem';
+import {maxUint256,decodeEventLog,decodeFunctionResult,encodeAbiParameters,encodeFunctionData,formatUnits,getAddress,isAddress,parseAbi,type Address,type Hash} from 'viem';
 import {STAKING_ERC20_ABI} from '../protocol/streamingClient';
 import type {Activity} from '../domain';
 import {createGuardedSender,publicError,tokenMetadata,type BaseClient,type ExecutionContext} from './client';
@@ -12,6 +12,7 @@ import {readApprovalChecks,approvalKey,type ApprovalCheck} from './approval-chec
 import {encodeNativeSweeps,nativeSweepSession,type NativeRoute} from './native-sweep';
 import {SWEEP_GAS_LIMIT,SWEEP_MAX_RETRIES,retrySlippage,retryGas,contractReverted,retryReadClient,verifiedRevertedAttempt,SweepPreflightRevert,type SweepRetryPolicy,type SweepRetryEvent} from './sweep-retries';
 export {SWEEP_GAS_LIMIT} from './sweep-retries';
+import depositManifest from '../../config/aero-deposit.json' with {type:'json'};
 
 // [VERIFIED: integration/legacy/RewardSwapper.sol, PullStep and ExecOpts]
 export const SWEEP_ABI=parseAbi([
@@ -60,6 +61,36 @@ export function validateSweepInputs(boot:Bootstrap,rows:readonly SweepInput[],mo
     if(mode==='USDC'&&equal(row.token,boot.registry.legacy.USDC))throw Error('USDC is already the output token.');
     const key=row.token.toLowerCase();if(seen.has(key))throw Error('A token was selected more than once.');seen.add(key);
   }
+}
+// [A-M1, 17 Nov 2026 audit] Principal-type tokens a wallet may simply hold:
+// USDC, WETH, AERO, pre-upgrade AERO and LIQ. A sweep never selects a wallet
+// balance on its own, and these are labelled as principal in the selection and
+// in the review. Addresses come from the reviewed registry and the reviewed
+// deposit manifest (oldAero).
+export function sweepPrincipalTokens(boot:Bootstrap){
+  return new Set([boot.registry.legacy.USDC,boot.registry.legacy.WETH,boot.registry.aero.token,depositManifest.oldAero,boot.registry.legacy.LIQ].map(a=>a.toLowerCase()));
+}
+/** True when an amount of a principal-type token goes beyond what this flow itself received of it. */
+export function sweepIncludesPrincipal(boot:Bootstrap,token:string,amount:bigint,received?:ReadonlyMap<string,bigint>){
+  const key=token.toLowerCase();return sweepPrincipalTokens(boot).has(key)&&amount>(received?.get(key)??0n);
+}
+const sweepUnits=(value:bigint,decimals:number|null)=>decimals===null?value.toString():formatUnits(value,decimals);
+/**
+ * The selection a scan opens with. No wallet balance is selected. Only an
+ * amount received in this same flow (received: the receipt-reconciled claim
+ * amounts, or this flow's own conversion output; undefined when the flow
+ * received nothing) is selected, capped at the balance. USDC already in the
+ * wallet is never selected for a USDC sweep. Amount fields hold the received
+ * amount in such a flow, else the wallet balance, for an explicit tick.
+ */
+export function initialSweepSelection(boot:Bootstrap,tokens:readonly SweepToken[],received:ReadonlyMap<string,bigint>|undefined,receivedValid=true,mode:SweepMode='iAERO'){
+  const selected=new Set<string>(),amounts:Record<string,string>={},usdc=boot.registry.legacy.USDC.toLowerCase();
+  for(const token of tokens){
+    const key=token.token.toLowerCase(),got=received?.get(key)??0n,amount=received&&receivedValid?(got<token.balance?got:token.balance):0n;
+    amounts[key]=sweepUnits(amount>0n?amount:received&&!receivedValid?0n:token.balance,token.decimals);
+    if(amount>0n&&!(mode==='USDC'&&key===usdc))selected.add(key);
+  }
+  return {selected,amounts};
 }
 export async function scanSweepWallet(client:BaseClient,boot:Bootstrap,user:Address,additional:Address[]=[]){
   if(!boot.sweepReady)throw Error('The deployed reward swapper has not been verified.');
@@ -132,15 +163,15 @@ async function executableQuote(client:BaseClient,boot:Bootstrap,input:SweepInput
  try{return await fetchSweepQuote(client,boot,input,bps,fetcher,outToken,user,true);}
  catch(error){if(venue==='auto'&&error instanceof SweepQuoteUnavailable&&['TOKEN_NOT_SUPPORTED','NO_ROUTE_FOR_AMOUNT'].includes(error.code)){try{return await nativeQuote(boot,input,outToken,bps,user,session);}catch{}}throw error;}
 }
-function tradeRequest(boot:Bootstrap,user:Address,quotes:SweepQuote[],reviews:SweepQuote[],bps:number,deadline:bigint){
+function tradeRequest(boot:Bootstrap,user:Address,quotes:SweepQuote[],reviews:SweepQuote[],bps:number|readonly number[],deadline:bigint){
  if(quotes.some(q=>!!q.native!==!!quotes[0].native))throw Error('Mixed swap venues require separate batches.');
  if(quotes[0].native){
   const rows=quotes.map((q,i)=>{validateQuotePair(q,reviews[i],boot);const floor=reviews[i].minimum>q.native!.costMinimum?reviews[i].minimum:q.native!.costMinimum;return {input:q.input,minimum:floor,native:q.native!};});
   const encoded=encodeNativeSweeps(boot,user,rows);return {address:boot.registry.sweep.metarouter,abi:METAROUTER_ABI,functionName:'execute',args:[encoded.commands,encoded.inputs,deadline]} as const;
  }
- return {address:boot.registry.sweep.swapper,abi:SWEEP_ABI,functionName:'executePlanFromCallerAdvanced',args:[quotes.map((q,i)=>swapStep(q,reviews[i],boot,bps)),user,{minTotalOut:reviews.reduce((sum,q)=>sum+q.minimum,0n),allowPartial:false}]} as const;
+ return {address:boot.registry.sweep.swapper,abi:SWEEP_ABI,functionName:'executePlanFromCallerAdvanced',args:[quotes.map((q,i)=>swapStep(q,reviews[i],boot,Array.isArray(bps)?bps[i]:bps)),user,{minTotalOut:reviews.reduce((sum,q)=>sum+q.minimum,0n),allowPartial:false}]} as const;
 }
-export async function simulateSweepBatch(client:BaseClient,boot:Bootstrap,user:Address,quotes:SweepQuote[],slippageBps:number,reviews=quotes,withApprovals=false,approvalChecks?:Map<string,ApprovalCheck>){
+export async function simulateSweepBatch(client:BaseClient,boot:Bootstrap,user:Address,quotes:SweepQuote[],slippageBps:number|readonly number[],reviews=quotes,withApprovals=false,approvalChecks?:Map<string,ApprovalCheck>){
  if(!quotes.length||quotes.length>SWEEP_BATCH_LIMIT||reviews.length!==quotes.length||quotes.some(q=>!equal(q.outToken,quotes[0].outToken)))throw Error('Invalid sweep simulation batch.');
  const block=await client.getBlock(),trade=tradeRequest(boot,user,quotes,reviews,slippageBps,block.timestamp+300n);
  const calls:{to:Address;data:`0x${string}`;account:Address;gas:bigint}[]=[];
@@ -151,7 +182,7 @@ export async function simulateSweepBatch(client:BaseClient,boot:Bootstrap,user:A
   if(check.balance<input.amount)throw Error(input.symbol+' balance changed. Refresh the selection.');
   if(withApprovals&&check.allowance<input.amount){
    if(check.allowance>0n)add(input.token,encodeFunctionData({abi:STAKING_ERC20_ABI,functionName:'approve',args:[spender,0n]}));
-   add(input.token,encodeFunctionData({abi:STAKING_ERC20_ABI,functionName:'approve',args:[spender,input.amount]}));
+   add(input.token,encodeFunctionData({abi:STAKING_ERC20_ABI,functionName:'approve',args:[spender,maxUint256]}));
   }
  }
  add(trade.address,encodeFunctionData(trade as any));
@@ -287,21 +318,29 @@ export async function runSweep(context:ExecutionContext,preview:SweepPreview,hoo
     if(input.amount>check.balance)throw Error(input.symbol+' balance changed. Refresh the selection.');
     if(check.allowance>=input.amount)return;
     if(check.allowance>0n)await send(input.token,STAKING_ERC20_ABI,'approve',[spender,0n],'Reset '+input.symbol+' allowance',input.symbol,0n,input.decimals);
-    await send(input.token,STAKING_ERC20_ABI,'approve',[spender,input.amount],'Approve exact '+input.symbol+' amount',input.symbol,input.amount,input.decimals);
+    await send(input.token,STAKING_ERC20_ABI,'approve',[spender,maxUint256],'Approve unlimited '+input.symbol+' allowance',input.symbol,maxUint256,input.decimals);
   };
   let outputAmount=preview.existingOutput,iaero=0n,staked=0n,swapped=0,batches=0,runtimeSkipped=0;
   const skipped=preview.skipped.slice();
-  const retrying=(stage:SweepRetryEvent['stage'],attempt:number,hash?:Hash)=>{stop();highestRetry=Math.max(highestRetry,attempt);const slippageBps=retrySlippage(preview.slippageBps,stage==='conversion'?highestRetry:attempt);hooks.onRetry?.({stage,attempt,slippageBps,hash});progress('Retry '+attempt+' of '+maxAttempt+' · '+stage+' · boosted gas'+(stage==='stake'?'':' · '+slippageBps/100+'% slippage')+'…');};
-  const exhausted=(stage:SweepRetryEvent['stage'],attempt:number)=>hooks.onRetry?.({stage,attempt,slippageBps:retrySlippage(preview.slippageBps,attempt),hash:lastBroadcast,exhausted:true});
+  const rowLevel=new Map<string,number>(preview.quotes.map(q=>[q.input.token.toLowerCase(),q.retryLevel??0]));
+  const levelOf=(q:SweepQuote)=>rowLevel.get(q.input.token.toLowerCase())??(q.retryLevel??0);
+  const raiseLevel=(q:SweepQuote,next:number)=>{const k=q.input.token.toLowerCase(),cur=levelOf(q);if(next>cur)rowLevel.set(k,Math.min(maxAttempt,next));};
+  const retrying=(stage:SweepRetryEvent['stage'],attempt:number,hash?:Hash,reportedLevel=attempt)=>{stop();highestRetry=Math.max(highestRetry,attempt,reportedLevel);const slippageBps=retrySlippage(preview.slippageBps,reportedLevel);hooks.onRetry?.({stage,attempt,slippageBps,hash});progress('Retry '+attempt+' of '+maxAttempt+' · '+stage+' · boosted gas'+(stage==='stake'?'':' · '+slippageBps/100+'% slippage')+'…');};
+  const exhausted=(stage:SweepRetryEvent['stage'],attempt:number,reportedLevel=attempt)=>hooks.onRetry?.({stage,attempt,slippageBps:retrySlippage(preview.slippageBps,reportedLevel),hash:lastBroadcast,exhausted:true});
   const skip=(input:SweepInput,stage:SweepSkipped['stage'],error:unknown)=>{runtimeSkipped++;skipped.push({input,stage,reason:stage==='simulation'?'Swap simulation did not pass. This token stays in your wallet.':publicError(error)});progress('Skipped '+input.symbol+'; continuing with eligible tokens…');};
   const receiptFor=async(hash:Hash)=>{const receipt=await client.getTransactionReceipt({hash});if(receipt.transactionHash.toLowerCase()!==hash.toLowerCase()||receipt.status!=='success')throw Error('The confirmed receipt changed. Review it before continuing.');return receipt;};
-  const refreshPassing=async(reviews:SweepQuote[],withApprovals:boolean,requestedAttempt=0)=>{
+  const refreshPassing=async(reviews:SweepQuote[],withApprovals:boolean,floorLevel=0)=>{
     const native=nativeSweepSession(client,boot),passing:{review:SweepQuote;fresh:SweepQuote;attempt:number;check:ApprovalCheck;partition:number}[]=[],rows:{review:SweepQuote;fresh:SweepQuote;attempt:number}[]=[];
     progress('Refreshing '+reviews.length+' quotes together…');
     await mapReadBatches(reviews,async review=>{
-      stop();const attempt=Math.max(requestedAttempt,review.retryLevel??0),bps=retrySlippage(preview.slippageBps,attempt),bound={...review,minimum:quoteMinimum(review,bps)};
-      try{const fresh=await executableQuote(client,boot,review.input,bps,fetch,output.token,user,native,review.native?'native':'0x');validateQuotePair(fresh,bound,boot);rows.push({review,fresh,attempt});}
-      catch(error){skip(review.input,'quote',error);}
+      stop();const startLevel=Math.max(floorLevel,levelOf(review));let failure:unknown;
+      for(let level=startLevel;level<=maxAttempt;level++){
+        if(level>startLevel)retrying('swap',level);
+        const bps=retrySlippage(preview.slippageBps,level),bound={...review,minimum:quoteMinimum(review,bps)};
+        try{const fresh=await executableQuote(client,boot,review.input,bps,fetch,output.token,user,native,review.native?'native':'0x');validateQuotePair(fresh,bound,boot);raiseLevel(review,level);rows.push({review,fresh,attempt:level});failure=undefined;break;}
+        catch(error){failure=error;if(!(error instanceof SweepPreflightRevert))break;}
+      }
+      if(failure)skip(review.input,'quote',failure);
     });
     rows.sort((a,b)=>reviews.indexOf(a.review)-reviews.indexOf(b.review));if(!rows.length)return passing;
     stop();progress('Checking balances, approvals and swap permissions together…');
@@ -309,15 +348,15 @@ export async function runSweep(context:ExecutionContext,preview:SweepPreview,hoo
     const eligible=rows.filter(row=>{const check=checks.get(approvalKey(row.fresh.input.token,quoteSpender(boot,row.fresh)));if(!check||check.error||check.balance===undefined||check.allowance===undefined||check.balance<row.review.input.amount){skip(row.review.input,'simulation',Error(check?.error??'Balance or approval check failed.'));return false;}return true;});
     let partition=0;
     const checkGroup=async(group:typeof eligible):Promise<void>=>{
-      if(!group.length)return;stop();const attempt=Math.max(...group.map(r=>r.attempt)),bps=retrySlippage(preview.slippageBps,attempt),bounds=group.map(r=>({...r.review,minimum:quoteMinimum(r.review,bps)}));
-      try{progress('Simulating '+group.length+' token'+(group.length===1?'':'s')+' in one group…');await simulateSweepBatch(client,boot,user,group.map(r=>r.fresh),bps,bounds,withApprovals,checks);const groupId=++partition;for(const row of group)passing.push({...row,attempt,partition:groupId,check:checks.get(approvalKey(row.fresh.input.token,quoteSpender(boot,row.fresh)))!});}
+      if(!group.length)return;stop();const rowBps=group.map(r=>retrySlippage(preview.slippageBps,r.attempt)),bounds=group.map((r,i)=>({...r.review,minimum:quoteMinimum(r.review,rowBps[i])}));
+      try{progress('Simulating '+group.length+' token'+(group.length===1?'':'s')+' in one group…');await simulateSweepBatch(client,boot,user,group.map(r=>r.fresh),rowBps,bounds,withApprovals,checks);const groupId=++partition;for(const row of group)passing.push({...row,partition:groupId,check:checks.get(approvalKey(row.fresh.input.token,quoteSpender(boot,row.fresh)))!});}
       catch(error){
         stop();if(!(error instanceof SweepPreflightRevert)&&!(error instanceof SweepBatchDataLimit))throw Error('Grouped swap checks are unavailable. Completed steps remain complete; retry after reviewing balances.');
         if(group.length>1){const middle=Math.ceil(group.length/2);await checkGroup(group.slice(0,middle));await checkGroup(group.slice(middle));return;}
         const row=group[0];if(error instanceof SweepBatchDataLimit){skip(row.review.input,'batch',error);return;}let failure:unknown=error;
         for(let level=row.attempt+1;level<=maxAttempt;level++){
           retrying('swap',level);const retryBps=retrySlippage(preview.slippageBps,level),bound={...row.review,minimum:quoteMinimum(row.review,retryBps)};
-          try{const fresh=await executableQuote(client,boot,row.review.input,retryBps,fetch,output.token,user,native,row.review.native?'native':'0x');validateQuotePair(fresh,bound,boot);const retryChecks=await readApprovalChecks(client,boot,user,approvalRequests(boot,[fresh]));await simulateSweepBatch(client,boot,user,[fresh],retryBps,[bound],withApprovals,retryChecks);passing.push({review:row.review,fresh,attempt:level,partition:++partition,check:retryChecks.get(approvalKey(fresh.input.token,quoteSpender(boot,fresh)))!});failure=undefined;break;}
+          try{const fresh=await executableQuote(client,boot,row.review.input,retryBps,fetch,output.token,user,native,row.review.native?'native':'0x');validateQuotePair(fresh,bound,boot);const retryChecks=await readApprovalChecks(client,boot,user,approvalRequests(boot,[fresh]));await simulateSweepBatch(client,boot,user,[fresh],retryBps,[bound],withApprovals,retryChecks);raiseLevel(row.review,level);passing.push({review:row.review,fresh,attempt:level,partition:++partition,check:retryChecks.get(approvalKey(fresh.input.token,quoteSpender(boot,fresh)))!});failure=undefined;break;}
           catch(error){failure=error;if(!(error instanceof SweepPreflightRevert))break;}
         }
         if(failure)skip(row.review.input,'simulation',failure);
@@ -325,25 +364,42 @@ export async function runSweep(context:ExecutionContext,preview:SweepPreview,hoo
     };
     await checkGroup(eligible);return passing;
   };
-  const executeBatch=async(reviews:SweepQuote[],requestedAttempt=0,previousGas=0n):Promise<void>=>{
-    stop();const passing=await refreshPassing(reviews,false,requestedAttempt);if(!passing.length)return;
-    const partitions=[...new Set(passing.map(p=>p.partition))];if(partitions.length>1){for(const part of partitions)await executeBatch(passing.filter(p=>p.partition===part).map(p=>p.review),Math.max(requestedAttempt,...passing.filter(p=>p.partition===part).map(p=>p.attempt)),previousGas);return;}
-    const attempt=Math.max(requestedAttempt,...passing.map(p=>p.attempt)),bps=retrySlippage(preview.slippageBps,attempt);
-    highestRetry=Math.max(highestRetry,attempt);
-    const current=passing.map(q=>q.fresh),original=passing.map(q=>q.review),reviewed=original.map(q=>({...q,minimum:quoteMinimum(q,bps)})),floor=reviewed.reduce((sum,q)=>sum+q.minimum,0n);
-    const block=await client.getBlock(),trade=tradeRequest(boot,user,current,reviewed,bps,block.timestamp+300n);let gas:bigint;
-    try{progress('Estimating gas for '+current.length+' swaps together…');const estimate=await client.estimateContractGas({...trade,account:user,gas:SWEEP_GAS_LIMIT} as any);gas=retryGas(estimate,attempt,previousGas);}
+  const executeBatch=async(reviews:SweepQuote[],executionRetry=0,previousGas=0n,floorLevel=0):Promise<void>=>{
+    stop();const passing=await refreshPassing(reviews,false,floorLevel);if(!passing.length)return;
+    const partitions=[...new Set(passing.map(p=>p.partition))];if(partitions.length>1){for(const part of partitions){const partRows=passing.filter(p=>p.partition===part);await executeBatch(partRows.map(p=>p.review),executionRetry,0n,floorLevel);}return;}
+    const rowLevels=passing.map(p=>Math.max(floorLevel,p.attempt,levelOf(p.review))),rowBps=rowLevels.map(l=>retrySlippage(preview.slippageBps,l));
+    const minRowLevel=Math.min(...rowLevels),maxRowLevel=Math.max(...rowLevels);
+    highestRetry=Math.max(highestRetry,executionRetry,maxRowLevel);
+    const current=passing.map(q=>q.fresh),original=passing.map(q=>q.review),reviewed=original.map((q,i)=>({...q,minimum:quoteMinimum(q,rowBps[i])})),floor=reviewed.reduce((sum,q)=>sum+q.minimum,0n);
+    const block=await client.getBlock(),trade=tradeRequest(boot,user,current,reviewed,rowBps,block.timestamp+300n);let gas:bigint;
+    try{progress('Estimating gas for '+current.length+' swaps together…');const estimate=await client.estimateContractGas({...trade,account:user,gas:SWEEP_GAS_LIMIT} as any);gas=retryGas(estimate,executionRetry,previousGas);}
     catch(error){
-      stop();if((error instanceof SweepPreflightRevert||contractReverted(error))&&attempt<maxAttempt){retrying('swap',attempt+1);return executeBatch(original,attempt+1,previousGas);}
+      stop();
+      if(error instanceof SweepPreflightRevert||contractReverted(error)){
+        if(original.length>1&&minRowLevel<maxRowLevel){
+          progress('Splitting this batch into smaller groups…');const middle=Math.ceil(reviewed.length/2);await executeBatch(original.slice(0,middle),executionRetry,0n,floorLevel);await executeBatch(original.slice(middle),executionRetry,0n,floorLevel);return;
+        }
+        if(maxRowLevel<maxAttempt){
+          const nextLevel=maxRowLevel+1,nextExec=Math.min(maxAttempt,executionRetry+1);
+          retrying('swap',nextExec,undefined,nextLevel);return executeBatch(original,nextExec,previousGas,nextLevel);
+        }
+      }
       if(!contractReverted(error)&&!(error instanceof SweepPreflightRevert)&&!/gas.*(limit|cap|exceed)|exceed.*gas/i.test(String(error)))throw error;
       if(reviewed.length===1){skip(reviewed[0].input,'batch',Error('Batch simulation or gas estimation did not pass. This token stays in your wallet.'));return;}
-      progress('Splitting this batch into smaller groups…');const middle=Math.ceil(reviewed.length/2);await executeBatch(original.slice(0,middle),attempt);await executeBatch(original.slice(middle),attempt);return;
+      progress('Splitting this batch into smaller groups…');const middle=Math.ceil(reviewed.length/2);await executeBatch(original.slice(0,middle),executionRetry,0n,floorLevel);await executeBatch(original.slice(middle),executionRetry,0n,floorLevel);return;
     }
     stop();batchGas=gas;let hash:Hash;
-    try{hash=await send(trade.address,trade.abi,trade.functionName,trade.args,'Sweep batch '+(batches+1)+' · '+current.length+' token'+(current.length===1?'':'s')+' to '+output.symbol+(attempt?' · retry '+attempt:''),output.symbol,floor,output.decimals);}
+    try{hash=await send(trade.address,trade.abi,trade.functionName,trade.args,'Sweep batch '+(batches+1)+' · '+current.length+' token'+(current.length===1?'':'s')+' to '+output.symbol+(executionRetry?' · retry '+executionRetry:''),output.symbol,floor,output.decimals);}
     catch(error){if(!preview.retry||!await verifiedRevertedAttempt(client,user,trade.address,lastBroadcast,error))throw error;
-      if(attempt<maxAttempt){retrying('swap',attempt+1,lastBroadcast);batchGas=undefined;if(attempt+1===maxAttempt&&original.length>1){for(const row of original)await executeBatch([row],attempt+1);}else await executeBatch(original,attempt+1,gas);return;}
-      exhausted('swap',attempt);for(const row of original)skip(row.input,'batch',Error('Retry limit reached after a confirmed failed attempt. This token remains in your wallet.'));return;
+      if(executionRetry<maxAttempt){
+        const nextExec=executionRetry+1,nextReported=Math.min(maxAttempt,Math.max(floorLevel,maxRowLevel)+1);
+        for(const row of original)raiseLevel(row,Math.max(floorLevel,levelOf(row))+1);
+        retrying('swap',nextExec,lastBroadcast,nextReported);batchGas=undefined;
+        if(nextExec===maxAttempt&&original.length>1){for(const row of original)await executeBatch([row],nextExec,0n,levelOf(row));}
+        else await executeBatch(original,nextExec,gas,floorLevel);
+        return;
+      }
+      exhausted('swap',executionRetry,maxRowLevel);for(const row of original)skip(row.input,'batch',Error('Retry limit reached after a confirmed failed attempt. This token remains in your wallet.'));return;
     }finally{batchGas=undefined;}
     const receipt=await receiptFor(hash);outputAmount+=current[0].native?nativeReceiptOutput(receipt.logs,boot,user,reviewed):receiptOutput(receipt.logs,boot,reviewed);swapped+=reviewed.length;batches++;
   };
@@ -361,21 +417,25 @@ export async function runSweep(context:ExecutionContext,preview:SweepPreview,hoo
   }
   if(preview.mode!=='USDC'){
     stop();if(outputAmount<(preview.retry?.minimumOutputByAttempt[highestRetry]??preview.minimumOutput)||!preview.minimumIaero)throw Error('The confirmed AERO output is below the reviewed minimum.');
+    const matchedLevel=preview.retry?preview.retry.minimumOutputByAttempt.findIndex(minOut=>outputAmount>=minOut):0;
+    const baseConversionLevel=matchedLevel>=0?matchedLevel:highestRetry;
     let previousGas=0n;
     for(let attempt=0;attempt<=maxAttempt;attempt++){
-      const level=Math.max(highestRetry,attempt);let protectedMinimum=preview.retry?.minimumIaeroByAttempt?.[level]??preview.minimumIaero;
-      const protect=async()=>{const route=await quoteAeroIaeroRoute(client,boot,outputAmount);if(route.output<protectedMinimum)throw new SweepPreflightRevert('The Aero route moved beyond your reviewed minimum. Your AERO remains in your wallet.');protectedMinimum=route.costMinimum>protectedMinimum?route.costMinimum:protectedMinimum;return route.block;};
+      const level=Math.min(maxAttempt,baseConversionLevel+attempt),floorMinimum=preview.retry?.minimumIaeroByAttempt?.[level]??preview.minimumIaero;
+      let protectedMinimum=floorMinimum;
+      const protect=async()=>{const route=await quoteAeroIaeroRoute(client,boot,outputAmount);if(route.output<floorMinimum)throw new SweepPreflightRevert('The Aero route moved beyond your reviewed minimum. Your AERO remains in your wallet.');protectedMinimum=route.costMinimum>floorMinimum?route.costMinimum:floorMinimum;return route.block;};
+      const nextLevel=Math.min(maxAttempt,baseConversionLevel+attempt+1);
       let block;
-      try{block=await protect();}catch(error){if(error instanceof SweepPreflightRevert&&attempt<maxAttempt){retrying('conversion',attempt+1);continue;}return {hashes,outToken:output.token,outputAmount,iaero,staked,swapped,batches,skipped,conversionDeferred:publicError(error)};}
+      try{block=await protect();}catch(error){if(error instanceof SweepPreflightRevert&&attempt<maxAttempt&&nextLevel>level){retrying('conversion',attempt+1,undefined,nextLevel);continue;}return {hashes,outToken:output.token,outputAmount,iaero,staked,swapped,batches,skipped,conversionDeferred:publicError(error)};}
       try{await approve({token:output.token,symbol:output.symbol,decimals:output.decimals,amount:outputAmount},boot.registry.sweep.metarouter);}catch(error){return {hashes,outToken:output.token,outputAmount,iaero,staked,swapped,batches,skipped,conversionDeferred:publicError(error)};}
       // Recheck both price and the unchanged 2% conversion-cost cap after any
       // approval. Retry floors were explicitly included in the user's review.
-      try{block=await protect();}catch(error){if(error instanceof SweepPreflightRevert&&attempt<maxAttempt){retrying('conversion',attempt+1);continue;}return {hashes,outToken:output.token,outputAmount,iaero,staked,swapped,batches,skipped,conversionDeferred:publicError(error)};}
+      try{block=await protect();}catch(error){if(error instanceof SweepPreflightRevert&&attempt<maxAttempt&&nextLevel>level){retrying('conversion',attempt+1,undefined,nextLevel);continue;}return {hashes,outToken:output.token,outputAmount,iaero,staked,swapped,batches,skipped,conversionDeferred:publicError(error)};}
       const route=encodeAeroIaeroRoute(boot,user,outputAmount,protectedMinimum),args=[route.commands,route.inputs,block.timestamp+300n] as const;
-      if(preview.retry){try{batchGas=retryGas(await client.estimateContractGas({address:boot.registry.sweep.metarouter,abi:METAROUTER_ABI,functionName:'execute',args,account:user,gas:SWEEP_GAS_LIMIT}),attempt,previousGas);}catch(error){if(contractReverted(error)&&attempt<maxAttempt){retrying('conversion',attempt+1);continue;}return {hashes,outToken:output.token,outputAmount,iaero,staked,swapped,batches,skipped,conversionDeferred:publicError(error)};}}
+      if(preview.retry){try{batchGas=retryGas(await client.estimateContractGas({address:boot.registry.sweep.metarouter,abi:METAROUTER_ABI,functionName:'execute',args,account:user,gas:SWEEP_GAS_LIMIT}),attempt,previousGas);}catch(error){if(contractReverted(error)&&attempt<maxAttempt){retrying('conversion',attempt+1,undefined,nextLevel);continue;}return {hashes,outToken:output.token,outputAmount,iaero,staked,swapped,batches,skipped,conversionDeferred:publicError(error)};}}
       let hash:Hash;
       try{hash=await send(boot.registry.sweep.metarouter,METAROUTER_ABI,'execute',args,'Convert sweep AERO to iAERO'+(attempt?' · retry '+attempt:''),'iAERO',protectedMinimum);}
-      catch(error){if(!preview.retry||!await verifiedRevertedAttempt(client,user,boot.registry.sweep.metarouter,lastBroadcast,error))throw error;if(attempt<maxAttempt){previousGas=batchGas??0n;retrying('conversion',attempt+1,lastBroadcast);continue;}exhausted('conversion',attempt);return {hashes,outToken:output.token,outputAmount,iaero,staked,swapped,batches,skipped,conversionDeferred:'Conversion retry limit reached. Your AERO remains in your wallet.'};}
+      catch(error){if(!preview.retry||!await verifiedRevertedAttempt(client,user,boot.registry.sweep.metarouter,lastBroadcast,error))throw error;if(attempt<maxAttempt){previousGas=batchGas??0n;retrying('conversion',attempt+1,lastBroadcast,nextLevel);continue;}exhausted('conversion',attempt,level);return {hashes,outToken:output.token,outputAmount,iaero,staked,swapped,batches,skipped,conversionDeferred:'Conversion retry limit reached. Your AERO remains in your wallet.'};}
       finally{batchGas=undefined;}
       const receipt=await receiptFor(hash);iaero=receiptIaero(receipt.logs,boot.registry.legacy.iAERO,user);
       if(iaero<protectedMinimum)throw Error('The confirmed output is below the reviewed minimum. Review the receipt before staking.');

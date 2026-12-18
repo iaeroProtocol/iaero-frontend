@@ -14,12 +14,13 @@ export async function indexLegacy(urls:string[],previous?:LegacyIndex,maxRequest
  if((await Promise.all(clients.map(c=>c.getChainId()))).some(id=>id!==8453))throw Error('legacy_wrong_chain');
  const heads=await Promise.all(clients.map(c=>c.getBlock({blockTag:'finalized'}))),head=heads.reduce((n,h)=>h.number<n?h.number:n,heads[0].number);
  const header=async(at:bigint)=>{const h=await Promise.all(clients.map(c=>c.getBlock({blockNumber:at})));if(h.some(v=>v.hash!==h[0].hash||v.timestamp!==h[0].timestamp))throw Error('legacy_header_disagreement');return h[0];};
- const final=await header(head);if(Date.now()/1000-Number(final.timestamp)>3600)throw Error('legacy_stale_finality');
+ const unanimousHead=heads.every(h=>h.number===head&&!!h.hash&&h.hash===heads[0].hash&&h.timestamp===heads[0].timestamp);
+ const final=unanimousHead?heads[0]:await header(head);if(Date.now()/1000-Number(final.timestamp)>3600)throw Error('legacy_stale_finality');
  if(previous&&(previous.version!==1||previous.chainId!==8453||!previous.targets))throw Error('legacy_index_invalid');
  const state:LegacyIndex=previous?structuredClone(previous):{version:1,chainId:8453,targets:{},head:head.toString(),readAtMs:Date.now(),complete:false,providers:clients.length,errors:[]};state.providers=clients.length;state.readCoverage=readCoverage(clients.length);state.errors=[];state.head=head.toString();state.readAtMs=Date.now();let used=0;
  for(const target of config.targets){
   const at=BigInt(target.firstBlock);let cursor=state.targets[target.key];
-  if(cursor){if(BigInt(cursor.block)>head||(await header(BigInt(cursor.block))).hash!==cursor.hash)throw Error('legacy_checkpoint_changed');}
+  if(cursor){const cursorBlock=BigInt(cursor.block);if(cursorBlock>head||(cursorBlock===head?final:await header(cursorBlock)).hash!==cursor.hash)throw Error('legacy_checkpoint_changed');}
   else{const h=await header(at),codes=await Promise.all(clients.map(c=>c.getCode({address:target.address as `0x${string}`,blockNumber:at})));if(h.hash!==target.firstBlockHash||codes.some(code=>!code||keccak256(code)!==target.codeHash))throw Error('legacy_creation_anchor_changed');const before=await header(at-1n);cursor={block:(at-1n).toString(),hash:before.hash!,pairs:[],epochs:[],span:1000000};state.targets[target.key]=cursor;}
   const event=events[target.key==='staking'?0:1],topic=encodeEventTopics({abi:[event],eventName:event.name} as any)[0],seen=new Set(cursor.pairs.map(p=>p.token.toLowerCase()+':'+p.epoch)),epochs=new Set(cursor.epochs);
   const startedAt=cursor.block;
@@ -38,7 +39,7 @@ export async function indexLegacy(urls:string[],previous?:LegacyIndex,maxRequest
     cursor.block=to.toString();cursor.epochs=[...epochs].sort();
    }
   }
-  if(cursor.block!==startedAt){used+=2;cursor.hash=(await header(BigInt(cursor.block))).hash!;}
+  if(cursor.block!==startedAt){used+=2;const cursorBlock=BigInt(cursor.block);cursor.hash=(cursorBlock===head?final:await header(cursorBlock)).hash!;}
 
  }
  state.complete=config.targets.every(t=>state.targets[t.key]?.block===state.head)&&state.errors.length===0;return state;

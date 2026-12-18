@@ -1,0 +1,1 @@
+(function(){try{var s=localStorage.getItem('iaero.preview.theme');var dark=s==='dark'||(s!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(dark){document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0a111e');}}catch(e){}})();

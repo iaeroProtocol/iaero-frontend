@@ -101,6 +101,19 @@ function randomAddress(): Address {
   return `0x${[...crypto.getRandomValues(new Uint8Array(20))].map(b => b.toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** ERC-20 transfer with empty outputs so non-standard tokens like Ethereum USDT (which return empty 0x) decode cleanly. */
+const TRANSFER_CALL_ABI = [{
+  type: 'function', name: 'transfer', stateMutability: 'nonpayable',
+  inputs: [{ name: 'to', type: 'address' }, { name: 'value', type: 'uint256' }],
+  outputs: [],
+}] as const;
+
+function transferReturnRejected(data: unknown): boolean {
+  if (typeof data !== 'string' || data === '0x') return false;
+  if (!/^0x[0-9a-f]{64}$/i.test(data)) return true;
+  return BigInt(data) !== 1n;
+}
+
 /**
  * Would a transfer of `amount` deliver all of it? Simulated with eth_simulateV1 (nothing is signed or sent) to a
  * fresh address before an order exists, or the actual deposit address immediately before paying:
@@ -117,13 +130,13 @@ export async function transferDeliversInFull(
       account: owner,
       calls: [
         { to: token, abi: erc20Abi, functionName: 'balanceOf', args: [probe] },
-        { to: token, abi: erc20Abi, functionName: 'transfer', args: [probe, amount] },
+        { to: token, abi: TRANSFER_CALL_ABI, functionName: 'transfer', args: [probe, amount] },
         { to: token, abi: erc20Abi, functionName: 'balanceOf', args: [probe] },
       ],
     });
     const [before, sent, after] = results;
     // A token that reports failure by returning false instead of reverting fails all the same.
-    if (sent.status !== 'success' || sent.result === false) return 'reverts';
+    if (sent.status !== 'success' || (sent as { result?: unknown }).result === false || transferReturnRejected((sent as { data?: unknown }).data)) return 'reverts';
     if (before.status !== 'success' || after.status !== 'success') return null;
     return (after.result as bigint) - (before.result as bigint) >= amount;
   } catch {

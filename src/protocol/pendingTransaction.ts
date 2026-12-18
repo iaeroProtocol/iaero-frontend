@@ -29,11 +29,15 @@ export async function trackBrowserTransaction<T>(client:ReadClient,request:Omit<
   catch(error){let e:any=error;for(let i=0;i<8&&e;i++,e=e.cause){if(e.code===4001&&!record.hash){clear(record);break;}}throw error;}
  });
 }
-export async function reviewPendingTransaction(client:ReadClient,chainId:number,user:Address,attestWalletStopped=false){
+export async function reviewPendingTransaction(client:ReadClient,chainId:number,user:Address,attestWalletStopped=false,expected?:{attempt:string;current:()=>boolean}){
  return locked(chainId,user,async()=>{
+  const guard=()=>{if(expected&&!expected.current())throw Error('The wallet review changed. Review this request again.');};guard();
   if(await client.getChainId()!==chainId)throw Error('Switch back to the transaction network.');
+  guard();
   const p=pendingTransaction(chainId,user);if(!p)return;
-  if(await exactReceipt(client,p)||attestWalletStopped){clear(p);return;}
+  if(expected&&p.attempt!==expected.attempt)throw Error('The pending transaction changed. Review wallet activity.');
+  const terminal=await exactReceipt(client,p);guard();
+  if(terminal||attestWalletStopped){clear(p);return;}
   throw Error('No exact final receipt is available. Check your wallet, including pending and replacement transactions.');
  });
 }

@@ -137,3 +137,26 @@ The owner approved the simpler Overview layout while asking to retain the origin
 Move long yield explanations and history behind one additional disclosure, preserving their content and controls. Render dust with a less-than threshold and exact accessible value; transaction amounts remain bigints. Pause automatic refresh while explicit reward discovery is in progress, preserve its requested scope, and retain account/chain cancellation. Resolve native API callers from their socket or an explicitly trusted ingress chain. Bind the real earned-price observation time and expire only the affected pending/earned display, preserving fresh received income and unrelated principal/claim controls.
 
 All changes remain local author work. The local shared Worker is rebuilt with the new optional report fields; no schema migration or immutable fact rewrite is required. Parallel implementation/testing is not independent sequential release acceptance. Production publication/import, verified deployment manifest, owner/fork/physical-phone acceptance and outstanding provider/operations gates remain open.
+
+## 2026-10-31 — Unlimited token approval default
+
+The owner requested unlimited approvals as the app-wide default. Live ERC20 approvals now request `maxUint256` for sweeps, compounding, AERO deposits, LIQ/iAERO staking, AutoVault deposits and collateral wrapping. This supersedes the earlier exact ERC20 approval policy in this document. Existing sufficient allowances are reused; insufficient nonzero allowances retain their existing reset step where required. Simulations use the same approval amount as the wallet request. Spending, deposits, staking amounts, recipients and minimum outputs remain bound to the reviewed action. NFT approvals continue to identify only the selected stake. Review and progress text state the actual allowance policy. The reviewed SDK copies remain unchanged; this preference is implemented in the live adapters.
+
+## 2 November 2026 — restore the current iAERO staking pool
+
+The owner requested that staking into the existing distributor be live again until its replacement is ready. Earn now uses the current pool whenever the new stack is not verified, with direct stake and partial-withdrawal forms, original-token rewards, receipt-limited withdrawals and an explicit link to the current contract. A verified new stack continues to use its separate existing stream view. The connection caption identifies current staking as available while the future USDC stream is pending.
+
+Reuse the current legacyStake/legacyWithdraw adapter and its simulation, wallet identity, chain, pause and receipt checks. Preserve unlimited ERC20 approvals and exact spend amounts. No contract address, deployment gate, protocol client, backend, history recorder or dependency changes are required. Publication to the existing app is explicitly authorized by the owner's request. All browser transaction checks use mocked wallets and RPC; no real signature or mainnet transaction is performed.
+
+
+## 23 November 2026 — actual realised staking USDC and fair historical-price retries
+
+The owner reported the 7,508.14 partial claimed-value card, identified Aero pools as the available pricing source, and requested using actual executed USDC prices. Replaced that headline with actual staking-converter receipts: successful swaps plus direct harvest USDC, counted once. The period is the sale/funding window, includes previously accrued/recovered rewards, and covers iAERO and LIQ staking allocations. Peg/treasury allocations, raw claims, bridge deliveries, converter pushes and stream notifications are not added again. Original claim facts, frozen historical valuations and the existing APY basis remain intact.
+
+The collector pins converter runtimes and immutable USDC/core links, checks canonical successful receipts against finalized logs, verifies every configured provider, and persists a checked rolling receipt cache. An incomplete scan remains unavailable. Known non-USDC converter inventory is separate; native Aero pool estimates validate registry/factory membership, pair identity, decimals, liquidity and one finalized block. Discovery supplies candidate addresses only. An optional estimate budget bounds delays, and unpriced amounts remain explicit. Direct USDC already realised is excluded from unsold inventory.
+
+Historical price lookup work now rotates after failed lookups rather than repeatedly selecting the first 50 unresolved claims. This progress persists with existing cursor metadata and survives recorder restarts without a schema migration. New reports remain compatible with the existing raw claim/history format. Build and author-run tests do not constitute independent review or production publication.
+
+## 23 November 2026 — collection time budget
+
+- The first production attempt exposed the historical feed retry queue holding the completed report while trying up to fifty prices. Limit this optional work to twenty seconds per collection, cancel the active fetch at the shared deadline, and advance the cursor only for attempted claims so later claims are not skipped when the budget ends. Exact receipts, current forecasts, original claim facts and valuation policy are unchanged.

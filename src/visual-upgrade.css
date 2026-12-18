@@ -168,6 +168,8 @@
 .collateral-balances span{font-size:var(--support-size)}
 
 @media(max-width:1000px){
+ .connection-details{position:static}
+ .connection-details>div{left:0;right:0;width:auto}
  .overview-main-grid{grid-template-columns:minmax(0,1fr)}
  .overview-side-stack{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
  .overview-side-stack .liq-yield-card{padding:20px}
@@ -179,7 +181,7 @@
  .portfolio-grid{grid-template-columns:minmax(0,1fr)}
  .portfolio-yields{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:640px){
+@media(max-width:700px){
  .header-inner{height:64px}
  .main-container{padding-top:16px}
  .live-status-wrap{margin-bottom:20px}
@@ -287,7 +289,7 @@
 /* Match the established dialog padding at each breakpoint. */
 .sweep-dialog{--dialog-content-padding:30px}
 .sweep-dialog .sweep-actionbar{margin-left:calc(-1 * var(--dialog-content-padding));margin-right:calc(-1 * var(--dialog-content-padding));padding-left:var(--dialog-content-padding);padding-right:var(--dialog-content-padding);bottom:calc(-1 * var(--dialog-content-padding))}
-@media(max-width:640px){.sweep-dialog{--dialog-content-padding:20px}}
+@media(max-width:700px){.sweep-dialog{--dialog-content-padding:20px}}
 @media(max-width:370px){.sweep-dialog{--dialog-content-padding:18px}}
 
 /* Protocol-wide income explanations use the same reading scale as positions. */
@@ -299,7 +301,7 @@
 .transaction-amount>.exact-amount{flex:1;min-width:0;text-align:left}
 .transaction-amount .exact-amount>strong{font-size:clamp(1.5rem,6vw,2.5rem);line-height:1.4}
 
-@media(max-width:640px){.page-title .eyebrow{display:none}}
+@media(max-width:700px){.page-title .eyebrow{display:none}}
 .sweep-review-inputs>div>.exact-amount{margin-left:auto;flex:0 0 auto;min-width:6ch;max-width:55%;text-align:right}
 .sweep-review-inputs .exact-amount>strong{max-width:none;font-size:var(--support-size)}
 @media(max-width:370px){.portfolio-metrics{grid-template-columns:minmax(0,1fr)}}
@@ -319,7 +321,7 @@
 .connection-prices .connection-price-copy>strong{font-size:.875rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
 .connection-price-copy small{font-size:.6875rem;font-weight:500;color:var(--muted)}
 .connection-strip .connection-details{margin-left:0}
-@media(max-width:640px){
+@media(max-width:700px){
  .connection-strip{display:grid;grid-template-columns:8px minmax(0,1fr) auto 44px;gap:6px;padding:4px 12px}
  .connection-strip>.live-status-indicator{grid-column:1;grid-row:1}
  .connection-strip>strong{grid-column:2;grid-row:1;white-space:normal;font-size:.8125rem;line-height:1.4}
@@ -334,7 +336,7 @@
  .connection-price-copy small{font-size:.625rem}
 }
 
-@media(max-width:640px){
+@media(max-width:700px){
  .live-status-wrap{gap:6px;margin-bottom:4px}
  .deployment-caption{margin-top:0}
 }
@@ -348,4 +350,24 @@
 @media(max-width:480px){.sweep-claim-source{padding:12px;}.sweep-claim-source>label>strong{font-size:1rem;}}
 
 /* Five primary routes retain clear phone tap targets before lazy screens load. */
-@media(max-width:640px){.mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.mobile-nav a{min-width:0;padding-inline:4px}.mobile-nav a span{font-size:.75rem;letter-spacing:-.02em}}
+@media(max-width:700px){.mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.mobile-nav a{min-width:0;padding-inline:4px}.mobile-nav a span{font-size:.75rem;letter-spacing:-.02em}}
+
+@media(max-width:700px){
+ .connection-strip>.connection-prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .connection-price{display:grid;grid-template-columns:17px minmax(0,1fr);column-gap:5px;row-gap:2px}
+ .connection-price-copy{display:contents}
+ .connection-price-copy>span{grid-column:2;grid-row:1}
+ .connection-prices .connection-price-copy>strong{grid-column:1 / -1;grid-row:2;font-size:.8125rem}
+}
+
+.dialog-backdrop[hidden],.retained-route[hidden]{display:none!important}
+.retained-route:not([hidden]){display:contents}
+.dialog.is-confirming-close>:not(.dialog-topbar):not(.dialog-close-confirm){display:none!important}
+.dialog-close-confirm h3{font-size:1.125rem;margin:0 0 12px}
+.dialog-close-confirm p{color:var(--muted-dark);font-size:.9375rem;line-height:1.8;margin-bottom:20px}
+.transaction-window-notice{position:fixed;right:24px;bottom:calc(24px + var(--transaction-window-offset,0px));z-index:90;display:flex;align-items:center;gap:12px;width:min(430px,calc(100vw - 32px));padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #041c4c24}
+.transaction-window-notice>div{display:grid;gap:4px;min-width:0;flex:1}
+.transaction-window-notice strong{font-size:.8125rem}.transaction-window-notice small{font-size:.75rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.transaction-window-notice .button{height:36px;min-height:36px;padding:0 10px;font-size:.75rem;white-space:nowrap}
+.transaction-window-notice .spinner{border-color:var(--line);border-top-color:var(--blue);flex:none}.transaction-window-dot{width:10px;height:10px;border-radius:50%;background:var(--blue);flex:none}
+@media(max-width:700px){.transaction-window-notice{right:12px;bottom:calc(92px + env(safe-area-inset-bottom) + var(--transaction-window-offset,0px));width:calc(100vw - 24px);gap:9px;padding:12px}.dialog-close-confirm .wallet-dialog-actions{flex-wrap:wrap}}

@@ -6,6 +6,22 @@ const hash=('0x'+'12'.repeat(32)) as `0x${string}`,nextHash=('0x'+'34'.repeat(32
 const receipt=(extra={})=>({status:'success',transactionHash:hash,blockNumber:100n,blockHash:canonical,from:user,to:target,...extra});
 function source(){const current=new Map<string,any>([[hash,receipt()]]),headers=new Map<bigint,`0x${string}`>([[100n,canonical],[110n,nextHash]]);let latest=120n;const client={getTransactionReceipt:vi.fn(async({hash}:any)=>{const r=current.get(hash);if(!r)throw Error('Receipt unavailable');return r;}),getBlock:vi.fn(async(r:any={})=>({number:r.blockNumber??latest,hash:headers.get(r.blockNumber??latest)??nextHash,timestamp:1234n})),readContract:vi.fn(async()=>1n),simulateContract:vi.fn(async(r:any)=>({request:r})),estimateContractGas:vi.fn(async()=>100000n),waitForTransactionReceipt:vi.fn(async({hash}:any)=>current.get(hash))} as unknown as BaseClient;return {client,current,headers,setLatest:(n:bigint)=>latest=n};}
 describe('canonical confirmation repair',()=>{
+ it('pins reads and simulations to an explicitly recovered successful receipt when latest is older',async()=>{
+  const f=source(),g=receiptReadClient(f.client);f.setLatest(99n);
+  await g.client.getTransactionReceipt({hash});expect(g.anchor()).toEqual({number:100n,hash:canonical});
+  expect((await g.client.getBlock()).number).toBe(100n);
+  await g.client.readContract({functionName:'balanceOf'} as any);expect(f.client.readContract).toHaveBeenLastCalledWith(expect.objectContaining({blockNumber:100n}));
+  await g.client.simulateContract({functionName:'stake'} as any);expect(f.client.simulateContract).toHaveBeenLastCalledWith(expect.objectContaining({blockNumber:100n}));
+ });
+ it.each(['reverted','wrong hash'])('does not create a confirmation floor from a recovered %s receipt',async kind=>{
+  const f=source(),g=receiptReadClient(f.client);f.current.set(hash,receipt(kind==='reverted'?{status:'reverted'}:{transactionHash:nextHash}));if(kind==='wrong hash')await expect(g.client.getTransactionReceipt({hash})).rejects.toThrow('changed during confirmation');else await g.client.getTransactionReceipt({hash});expect(g.anchor()).toBeUndefined();
+ });
+ it('does not restore an old wallet confirmation floor when a receipt read finishes after reset',async()=>{
+  const f=source(),g=receiptReadClient(f.client);let release!:(v:any)=>void;vi.mocked(f.client.getTransactionReceipt).mockImplementationOnce(()=>new Promise(r=>release=r));const work=g.client.getTransactionReceipt({hash});g.reset();release(receipt());await work;expect(g.anchor()).toBeUndefined();
+ });
+ it('refuses to use an explicitly recovered receipt whose block does not match the canonical header',async()=>{
+  const f=source(),g=receiptReadClient(f.client);f.current.set(hash,receipt({blockHash:oldBlock}));await expect(g.client.getTransactionReceipt({hash})).rejects.toThrow('canonical Base block');await expect(g.client.readContract({functionName:'balanceOf'} as any)).rejects.toThrow(/confirmed transaction|canonical|disagree/);expect(f.client.readContract).not.toHaveBeenCalled();
+ });
  it('repairs a stale complete block hash using the exact successful canonical receipt',async()=>{const f=source(),g=receiptReadClient(f.client);g.remember(receipt({blockHash:oldBlock}),hash);expect((await g.client.getBlock()).number).toBe(120n);expect(g.anchor()).toEqual({number:100n,hash:canonical});expect(f.client.getTransactionReceipt).toHaveBeenCalledWith({hash});expect(f.client.readContract).not.toHaveBeenCalled();});
  it('keeps the old height floor when a known transaction is re-included at a lower height',async()=>{const f=source(),g=receiptReadClient(f.client);f.current.set(hash,receipt({blockNumber:99n,blockHash:oldBlock}));f.headers.set(99n,oldBlock);g.remember(receipt({blockHash:oldBlock}),hash);await g.reconcile();expect(g.anchor()).toEqual({number:100n,hash:canonical});expect((await g.client.getBlock()).number).toBe(120n);});
  it('adopts a higher re-inclusion height only after validating its new canonical block',async()=>{const f=source(),g=receiptReadClient(f.client);g.remember(receipt(),hash);f.current.set(hash,receipt({blockNumber:110n,blockHash:nextHash}));await g.reconcile();expect(g.anchor()).toEqual({number:110n,hash:nextHash});await g.client.estimateContractGas({} as any);expect(f.client.estimateContractGas).toHaveBeenCalledWith(expect.objectContaining({blockNumber:120n}));});

@@ -1,5 +1,7 @@
 // Run: npm run test:rift (Node strips the TypeScript types).
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { estimateRoute } from '../../src/restored/lib/rift/timing.ts';
 import assert from 'node:assert/strict';
 import {
   decimalToRaw, normalizeDecimal, parseOrder, parseOrderUpdate, parseQuote, stripChainPrefix,
@@ -150,4 +152,52 @@ test('a route step\u2019s execution is only ever a mode name and a whole-number 
   assert.deepEqual({ ...q({ mode: 'evm_gas_desk', chain: { toString: null, valueOf: null } }) }, { mode: 'evm_gas_desk' });
   assert.deepEqual({ ...q({ mode: 'evm_gas_desk', chain: 'constructor' }) }, { mode: 'evm_gas_desk' });
   assert.equal(q({ mode: 7 }), undefined);
+});
+
+// Captured from the public quote endpoint on 5 Nov 2026; no order was created.
+const deliveryQuote = () => JSON.parse(readFileSync(new URL('./fixtures/quote-delivery-2026-11-05.json', import.meta.url), 'utf8'));
+const deliveryExpect = { destination: DEST, fromChain: 'base', fromAmount: '20', source: {
+  fromAsset: 'base.0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',
+  names: { 'base.usdc': '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913' },
+} };
+
+test('the live Rift venue + delivery shape becomes venue legs and exactly one displayed delivery', () => {
+  const raw = deliveryQuote();
+  assert.equal(raw.route.at(-1).venue, undefined);
+  const q = parseQuote(raw, deliveryExpect);
+  assert.equal(q.route.length, 1);
+  assert.equal(q.route[0].venue, 'nordstern');
+  assert.equal(q.estimated_amount_out, raw.route.at(-1).amount_out);
+  const estimate = estimateRoute('base', q.route);
+  assert.deepEqual(estimate.steps.map(s => s.kind), ['deposit', 'swap', 'deliver']);
+  assert.equal(estimate.steps.filter(s => s.kind === 'deliver').length, 1);
+});
+
+test('delivery support still refuses missing venue legs, misplaced delivery and unknown step types', () => {
+  const raw = deliveryQuote(), [venue, delivery] = raw.route;
+  for (const route of [
+    [{ ...venue, venue: undefined }, delivery],
+    [{ ...venue, venue: '' }, delivery],
+    [{ ...venue, venue: {} }, delivery],
+    [delivery, venue], [delivery], [venue, delivery, delivery],
+    [{ ...venue, type: 'unknown' }, delivery],
+    [{ ...venue, type: 'Delivery', venue: undefined }, delivery],
+  ]) assert.throws(() => parseQuote({ ...raw, route }, deliveryExpect), /missing venue|delivery must|unknown route step/);
+});
+
+test('a terminal delivery must carry decimal amounts and agree with the quoted output', () => {
+  const raw = deliveryQuote(), [venue, delivery] = raw.route;
+  for (const patch of [
+    { amount_out: '1' }, { amount_out: undefined }, { amount_in: {} },
+    { execution_cost: '-1' }, { amount_out: '1e3' }, { integrator_fee: 'NaN' },
+  ]) assert.throws(() => parseQuote({ ...raw, route: [venue, { ...delivery, ...patch }] }, deliveryExpect), /Rift delivery/);
+});
+
+test('the new delivery shape preserves source asset, amount and iAERO destination checks', () => {
+  for (const [patch, error] of [
+    [{ from: 'arbitrum.usdc' }, /different source chain/],
+    [{ from: 'base.eth' }, /different token/],
+    [{ from_amount: '21' }, /different amount/],
+    [{ to: 'base.0x2222222222222222222222222222222222222222' }, /does not deliver iAERO/],
+  ]) assert.throws(() => parseQuote({ ...deliveryQuote(), ...patch }, deliveryExpect), error);
 });

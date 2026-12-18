@@ -2,18 +2,26 @@ import {configuredBaseReads} from './read-rpc-policy.ts';
 import {readCoverage} from '../src/protocol-data/read-coverage.ts';
 import {readRpcFetch} from './read-rpc-fetch.ts';
 // Portable read-only capital-basis adapter shared by the scheduled Worker.
-import {createPublicClient,http,parseAbi,stringToHex} from 'viem';
+import {createPublicClient,http,parseAbi,stringToHex,type Address} from 'viem';
 import registry from '../config/base.registry.json' with {type:'json'};
 import deployment from '../config/saero.deployment.json' with {type:'json'};
+import policy from '../config/protocol-yield.json' with {type:'json'};
 import {verifyNewStack} from './new-stack.ts';
 import {reservePrice} from './protocol-metrics.ts';
+import {yieldContractReader} from './yield-read-client.ts';
 export async function yieldBootstrap(urls:string[]){
  configuredBaseReads(JSON.stringify(urls));
  const clients=urls.map(url=>createPublicClient({transport:http(url,{retryCount:0,timeout:20000,fetchFn:readRpcFetch}),ccipRead:false}));
  if((await Promise.all(clients.map(c=>c.getChainId()))).some(id=>id!==8453))throw Error('yield_base_chain');
- const heads=await Promise.all(clients.map(c=>c.getBlock({blockTag:'finalized'}))),block=heads.reduce((n,h)=>h.number<n?h.number:n,heads[0].number),headers=await Promise.all(clients.map(c=>c.getBlock({blockNumber:block})));
+ const heads=await Promise.all(clients.map(c=>c.getBlock({blockTag:'finalized'}))),block=heads.reduce((n,h)=>h.number<n?h.number:n,heads[0].number);
+ const unanimousHead=heads.every(h=>h.number===block&&!!h.hash&&h.hash===heads[0].hash&&h.timestamp===heads[0].timestamp);
+ const headers=unanimousHead?heads:await Promise.all(clients.map(c=>c.getBlock({blockNumber:block})));
  if(headers.some(h=>h.hash!==headers[0].hash||h.timestamp!==headers[0].timestamp)||Date.now()/1000-Number(headers[0].timestamp)>3600)throw Error('yield_base_header');
- const read=async(address:string,signature:string,args:readonly unknown[]=[])=>{const values=await Promise.all(clients.map(c=>c.readContract({address:address as `0x${string}`,abi:parseAbi([signature]),functionName:signature.match(/^function (\w+)/)![1],args,blockNumber:block} as any)));if(values.some(v=>JSON.stringify(v,(_,x)=>typeof x==='bigint'?x.toString():x)!==JSON.stringify(values[0],(_,x)=>typeof x==='bigint'?x.toString():x)))throw Error('yield_base_read');return values[0] as any;};
+ const readContract=yieldContractReader(clients,8453,policy.readBatch);
+ const read=async(address:string,signature:string,args:readonly unknown[]=[]):Promise<any>=>{
+  try{return await readContract({address:address as Address,abi:parseAbi([signature]),functionName:signature.match(/^function (\w+)/)![1],args,blockNumber:block});}
+  catch{throw Error('yield_base_read');}
+ };
  const [stake,t0,t1,type,reserves,ad,ud]=await Promise.all([
   read(registry.aero.votingEscrow,'function staked(uint256) view returns((uint128 amount,uint48 end,bool isPermanent))',[BigInt(registry.aero.protocolNft)]),read(registry.sweep.aeroUsdcPool,'function token0() view returns(address)'),read(registry.sweep.aeroUsdcPool,'function token1() view returns(address)'),read(registry.sweep.aeroUsdcPool,'function POOL_TYPE() view returns(bytes32)'),read(registry.sweep.aeroUsdcPool,'function getReserves() view returns(uint256,uint256,uint256)'),read(registry.aero.token,'function decimals() view returns(uint8)'),read(registry.legacy.USDC,'function decimals() view returns(uint8)')
  ]);

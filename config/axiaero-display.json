@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "chainId": 8453,
+  "vault": "0xa00FeB9AA79612f380D523894321F52AD34EB416",
+  "core": "0x44D8172b95a208082327f58c5b42269d48a34847",
+  "vaultCodeHash": "0x13841efa90227330d47331d7bde4725ed869ca715c089dbaafd5b78d6ca72168",
+  "deployment": {
+    "block": "53536024",
+    "blockHash": "0xf2fc07ad0554621ec578308392b82b40778d3cd8423293d258a8fe7fb75bc093",
+    "timestamp": 1793861395,
+    "transaction": "0xeb0ba67a33e20ef90899f2b327fd6347106910066d7d8dd41f84e7a93fd0a72c"
+  },
+  "firstCompound": {
+    "block": "56266592",
+    "blockHash": "0x2fe1ad327ea09d6d266f35bac34ea3f4323c4017d0d70ec21c827f218ea94577",
+    "timestamp": 1794443694,
+    "transaction": "0x27df859cf9396a52d7c6ecd5036573b084a71abbb1ad433a7ba4915bb103ccbd"
+  },
+  "yieldWindowSeconds": 604800,
+  "historyRefreshMs": 120000,
+  "historyRetainMs": 300000,
+  "historyBackoffMs": 600000,
+  "historyBackoffMaxMs": 3600000,
+  "history": {
+    "maxLogRequests": 48,
+    "maxEvents": 400
+  },
+  "sources": [
+    "Read-only, 2026-11-12: vault runtime code is absent at block 53536023 and present at 53536024 (binary search of eth_getCode, mainnet.base.org); keccak256 of the runtime equals codeHashes.vault in public/xiaero-config.json.",
+    "Read-only, 2026-11-12: the first vault log (OwnershipTransferred, constructor) is in transaction 0xeb0ba67a… at block 53536024. The keeper's xiaero-worker.json deployBlock 53473982 is earlier and is not the vault's creation block.",
+    "Read-only, 2026-11-12: the first Compounded event of the vault is at block 56266592 (2026-11-12T00:34:54Z, base-rpc.publicnode.com eth_getLogs in 50,000-block chunks from the deployment block); no earlier Compounded event exists.",
+    "CompoundingVault.sol (staking-v2-completion 557dc3bcc121): wrap emits USDCContributed (only if USDC is added), Transfer(0, receiver), Wrapped in that order; redeem emits Transfer(sender, 0), the xiAERO transfer, then Redeemed.",
+    "Yield policy (review 2026-11-12, M-1/M-2): the realized rate is annualised only over a full 7-day window, because each weekly funding streams over rewardsDuration = 3 days.",
+    "Owner decision 2026-11-12: the aXiAERO forecast is the site's staking yield estimate (src/live/iaero-yield.ts selectIaeroYieldEstimate, shown on Overview), reused through useIaeroYieldEstimate; aXiAERO compounds automatically, so its compounding assumption applies."
+  ]
+}

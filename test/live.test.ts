@@ -35,6 +35,11 @@ function setup(){
 }
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();});
 
+it.each([undefined,null,[]])('keeps verified contract reads usable with unavailable optional metrics %j',async metrics=>{
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({...boot,metrics}),{status:200,headers:{'Content-Type':'application/json'}})));
+ const result=await fetchBootstrap();expect(result.metrics).toEqual({});expect(result.registry).toEqual(boot.registry);expect(result.legacyReady).toBe(true);
+});
+
 describe('claim wallet handoff',()=>{
  it('reports wallet handoff only at the actual write and never repeats or times out an unresolved wallet request',async()=>{
   vi.useFakeTimers();const env=setup(),stages:TransactionStage[]=[],broadcast=vi.fn();let releaseSimulation!:(r:any)=>void,releaseWallet!:(h:typeof hash)=>void;
@@ -142,6 +147,7 @@ describe('actual routes and write guard',()=>{
     await expect(executeLiveAction({...env,state:state(),action:action('legacyWithdraw'),onBroadcast:vi.fn()})).rejects.toThrow();expect(pendingTransaction(8453,user)).toBeNull();
     env.request.mockImplementation(async(r:any)=>{if(r.method==='eth_sendTransaction')throw Error('Connection lost');return original(r);});
     await expect(executeLiveAction({...env,state:state(),action:action('legacyWithdraw'),onBroadcast:vi.fn()})).rejects.toThrow();expect(pendingTransaction(8453,user)).not.toBeNull();expect(pendingTransaction(8453,user)?.hash).toBeUndefined();
+    expect(env.request.mock.calls.filter(([r])=>r.method==='eth_sendTransaction')).toHaveLength(2);
   });
 });
 describe('real balance failure boundaries',()=>{
@@ -172,12 +178,24 @@ describe('real balance failure boundaries',()=>{
     vi.mocked(env.client.readContract).mockImplementation(async(r:any)=>{if(['symbol','decimals'].includes(r.functionName))throw Error('Nonstandard token');if(r.functionName==='previewClaim')return 1n;return original(r);});
     const data=await readAccount(env.client,boot,user,'',other);expect(data.rewards.length).toBe((boot.registry.knownLegacyRewardTokens.length+1)*4);expect(data.rewards.every(r=>r.amount===1n)).toBe(true);expect(data.rewards.find(r=>r.token.toLowerCase()===other)?.decimals).toBeNull();expect(data.rewards.find(r=>BigInt(r.token)===0n)?.symbol).toBe('ETH');
   });
+
+  it('defers legacy reward enumeration on current-pool pages while keeping principal and receipts verified',async()=>{
+    const env=setup(),data=await readAccount(env.client,boot,user,'','',undefined,undefined,{legacyRewards:false});
+    expect(data.known.iaero).toBe(true);expect(data.known.legacyStake).toBe(true);
+    expect(data.wallet.legacyStake).toBe(20n*UNIT);expect(data.legacyReceipts).toBe(20n*UNIT);
+    expect(data.oldAutoShares).toBe(20n*UNIT);expect(data.known.legacyRewards).toBeUndefined();
+    expect(data.oldAutoEarned).toBeUndefined();expect(data.rewards).toEqual([]);
+    const names=vi.mocked(env.client.readContract).mock.calls.map(([r])=>r.functionName);
+    expect(names).not.toContain('previewClaim');expect(names).not.toContain('previewClaimsForEpoch');
+    expect(names).not.toContain('previewUSDCMany');expect(names).not.toContain('symbol');
+  });
   it('sanitizes endpoint-bearing exceptions',()=>expect(publicError(Error('Request failed at https://provider.invalid/private-secret'))).not.toContain('private-secret'));
 });
 describe('reviewed client identity',()=>{
-  it('preserves all six reviewed client source hashes unchanged',async()=>{
+  it('preserves unchanged reviewed clients and records the pending-recovery audit delta',async()=>{
     const source=JSON.parse(await readFile(new URL('../REVIEWED_CLIENT_SOURCE.json',import.meta.url),'utf8'));
     for(const entry of source.clientFilesUnmodified){const bytes=await readFile(new URL('../'+entry.file,import.meta.url));expect(createHash('sha256').update(bytes).digest('hex')).toBe(entry.sha256);}
+    expect(source.clientFilesModifiedForAuditFix).toHaveLength(2);for(const entry of source.clientFilesModifiedForAuditFix){const bytes=await readFile(new URL('../'+entry.file,import.meta.url));expect(createHash('sha256').update(bytes).digest('hex')).toBe(entry.sha256);expect(entry.independentReview).toBe('PENDING');}
   });
 });
 

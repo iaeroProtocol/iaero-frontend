@@ -27,7 +27,7 @@ const screenshot=async name=>{await page.screenshot({path:resolve(output,name+'.
 const finish=async({approval=false,legacy=false,doubleClick=false}={})=>{
   const dialog=page.getByRole('dialog');
   if(approval){
-    await dialog.getByRole('button',{name:'Simulate exact approval',exact:true}).click();
+    await dialog.getByRole('button',{name:'Simulate unlimited approval',exact:true}).click();
     await dialog.getByRole('button',{name:'Confirm simulation',exact:true}).waitFor();
   }
   const button=dialog.getByRole('button',{name:'Confirm simulation',exact:true});
@@ -59,12 +59,12 @@ try{
   await page.getByRole('textbox',{name:'iAERO amount',exact:true}).fill('1000');
   await page.getByRole('button',{name:'Review stake',exact:true}).click();
   const beforeApproval=await stored();
-  await page.getByRole('dialog').getByRole('button',{name:'Simulate exact approval',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Simulate unlimited approval',exact:true}).click();
   await page.getByRole('dialog').getByRole('button',{name:'Confirm simulation',exact:true}).waitFor();
   assert.equal((await stored()).staked,beforeApproval.staked);
   await finish({doubleClick:true});
   assert.equal((await stored()).staked,'43500000000000000000000');assert.equal((await stored()).iaero,'7650500000000000000000');
-  record('exact approval is separate; rapid confirmation credits the stake once');
+  record('unlimited approval is separate; rapid confirmation credits the stake once');
 
   const beforeClaim=await stored();await page.getByRole('button',{name:'Claim USDC',exact:true}).click();await finish();
   const afterClaim=await stored();assert.equal(afterClaim.staked,beforeClaim.staked);assert(BigInt(afterClaim.usdc)-BigInt(beforeClaim.usdc)>=124831200n);record('USDC claim preserves principal and credits rewards');

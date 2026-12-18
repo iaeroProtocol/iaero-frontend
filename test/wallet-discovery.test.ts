@@ -1,0 +1,15 @@
+import {expect,it} from 'vitest';
+import type {WalletChoice} from '../src/live/types';
+import {mergeWalletChoice} from '../src/live/wallet-discovery';
+const provider=(flags={})=>({request:async()=>[],on:()=>{},removeListener:()=>{},...flags}) as WalletChoice['provider'];
+const announced=(p=provider(),id='rabby-uuid',rdns='io.rabby'):WalletChoice=>({id,name:'Rabby Wallet',rdns,provider:p,source:'announced'});
+const injected=(p=provider({isRabby:true,isMetaMask:true}),id='injected-0'):WalletChoice=>({id,name:'Rabby',rdns:'',provider:p,source:'injected'});
+it('keeps the announced Rabby provider instead of its separate legacy wrapper',()=>{const a=announced(),old=[a];expect(mergeWalletChoice(old,injected())).toBe(old);});
+it('replaces a legacy Rabby entry when the announcement arrives later',()=>{const a=announced(),p=injected();expect(mergeWalletChoice([p],a)).toEqual([a]);expect(p.provider).not.toBe(a.provider);});
+it('preserves legacy-only Rabby even when another wallet announces itself',()=>{const other={...announced(provider(),'other','org.other'),name:'Other wallet'},r=injected();expect(mergeWalletChoice([other],r)).toEqual([other,r]);});
+it('does not confuse Rabby MetaMask-compatibility flags with a separate MetaMask wallet',()=>{const a=announced(provider({isRabby:true,isMetaMask:true})),m={...injected(provider({isMetaMask:true}),'injected-1'),name:'MetaMask'};expect(mergeWalletChoice([a],m)).toEqual([a,m]);});
+it('preserves two independently announced provider sessions with the same wallet brand',()=>{const a=announced(),b=announced(provider(),'other-rabby-uuid');expect(mergeWalletChoice([a],b)).toEqual([a,b]);});
+it('does not replace a selected provider when a conflicting UUID is announced',()=>{const a=announced(),b=announced(provider());const old=[a];expect(mergeWalletChoice(old,b)).toBe(old);expect(old[0].provider).toBe(a.provider);});
+it('promotes the same legacy provider to its announced metadata without duplicating it',()=>{const p=provider(),legacy=injected(p),a=announced(p,'id','org.example');expect(mergeWalletChoice([legacy],a)).toEqual([a]);});
+it('does not merge unrelated wallets merely because their displayed names match',()=>{const other=announced(provider(),'other','org.other'),r=injected();expect(mergeWalletChoice([other],r)).toEqual([other,r]);});
+it('keeps repeated announcements stable and does not request accounts during discovery',async()=>{let requests=0;const p={request:async()=>{requests++;return [];},on:()=>{},removeListener:()=>{}} as WalletChoice['provider'],a=announced(p),old=[a];expect(mergeWalletChoice(old,{...a})).toBe(old);expect(requests).toBe(0);});

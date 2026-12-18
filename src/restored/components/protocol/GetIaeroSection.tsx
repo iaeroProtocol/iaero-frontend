@@ -33,6 +33,7 @@ import { Label } from '@/components/ui/label';
 import { useDebounce } from '@/components/lib/defi-utils';
 import RouteSteps from '@/components/rift/RouteSteps';
 import OrderTracker from '@/components/rift/OrderTracker';
+import { acquireRiftWorkflow, baseWorkflowActive } from '../../../live/session';
 import RecentOrders from '@/components/rift/RecentOrders';
 import RiftErrorBoundary from '@/components/rift/RiftErrorBoundary';
 import { CURATED_TOKENS, KNOWN_SYMBOLS, RIFT_DESTINATION, RIFT_SECURITY_URL, SOURCE_CHAINS } from '@/lib/rift/config';
@@ -583,6 +584,7 @@ export default function GetIaeroSection({ active, showToast, onGoToStake }: Prop
    *  is not asked again). */
   async function pay(o: StoredOrder, opts: { quoteAt?: number; fromStart?: boolean; repost?: boolean } = {}) {
     const kind = sourceKindOf(o.sourceChain);
+    if (baseWorkflowActive()) { setError('Finish the active Base wallet request before starting a Rift purchase.'); return; }
     // One purchase at a time: an order card can't open a second wallet prompt while Buy is still running.
     if (startingRef.current && !opts.fromStart) { setError('Finish the purchase in progress first.'); return; }
     if (payingRef.current.has(o.id)) return;
@@ -598,6 +600,7 @@ export default function GetIaeroSection({ active, showToast, onGoToStake }: Prop
       }
     }
     payingRef.current.add(o.id);
+    const releaseRift = acquireRiftWorkflow();
     setPayingId(o.id);
     setError(null);
     // Buy waits until this payment has finished (its own checks come before any wallet prompt).
@@ -613,6 +616,7 @@ export default function GetIaeroSection({ active, showToast, onGoToStake }: Prop
       setError(msg);
       showToast(msg, 'error');
     } finally {
+      releaseRift();
       payingRef.current.delete(o.id);
       setPayingId(null);
       if (!opts.fromStart) setBusy(null); // a purchase clears its own busy state when it ends
@@ -1084,9 +1088,11 @@ export default function GetIaeroSection({ active, showToast, onGoToStake }: Prop
   /** Buy. `accepted` is a new price the user agreed to after a move; otherwise the baseline is what they saw. */
   async function start(accepted?: PriceMove) {
     if (startingRef.current || manualInFlightRef.current || !address || !token || !quote || !amountState.raw || !quoteAmount) return;
+    if (baseWorkflowActive()) { setError('Finish the active Base wallet request before starting a Rift purchase.'); return; }
     // An order card's payment still in its first checks has no wallet prompt yet: one payment at a time.
     if (payingRef.current.size) { setError('Finish the payment in progress on the order card first.'); return; }
     startingRef.current = true;
+    const releaseRift = acquireRiftWorkflow();
     const owner = address as Address;
     // What the user saw, at the click (not after the checks below, which take seconds): a quote that changed in the
     // 3 s before it is not what they reviewed, so the one before it is the baseline.
@@ -1311,6 +1317,7 @@ export default function GetIaeroSection({ active, showToast, onGoToStake }: Prop
       setError(msg);
       showToast(msg, 'error');
     } finally {
+      releaseRift();
       startingRef.current = false;
       setBusy(null);
     }

@@ -1,0 +1,7 @@
+import {afterEach,expect,it,vi} from 'vitest';
+import {subscribeWalletWorkflow,walletWorkflow,walletWorkflowActive} from '../src/live/session';
+const user='0x1111111111111111111111111111111111111111';
+afterEach(()=>vi.unstubAllGlobals());
+it('keeps the network lock until the actual workflow promise settles',async()=>{vi.stubGlobal('navigator',{locks:{request:async(_name:string,_options:unknown,run:(lock:object)=>unknown)=>run({})}});let finish!:()=>void;const held=new Promise<void>(r=>finish=r),changes:boolean[]=[],unsubscribe=subscribeWalletWorkflow(()=>changes.push(walletWorkflowActive()));expect(walletWorkflowActive()).toBe(false);const work=walletWorkflow(user,()=>held);expect(walletWorkflowActive()).toBe(true);await Promise.resolve();expect(walletWorkflowActive()).toBe(true);finish();await work;expect(walletWorkflowActive()).toBe(false);expect(changes).toEqual([true,false]);unsubscribe();});
+it('releases its active indicator after a rejected wallet promise',async()=>{vi.stubGlobal('navigator',{locks:{request:async(_name:string,_options:unknown,run:(lock:object)=>unknown)=>run({})}});await expect(walletWorkflow(user,async()=>{throw Error('Declined');})).rejects.toThrow('Declined');expect(walletWorkflowActive()).toBe(false);});
+it('does not mark a rejected cross-tab lock as an active local workflow',async()=>{vi.stubGlobal('navigator',{locks:{request:async(_name:string,_options:unknown,run:(lock:null)=>unknown)=>run(null)}});await expect(walletWorkflow(user,vi.fn())).rejects.toThrow('Another tab');expect(walletWorkflowActive()).toBe(false);});

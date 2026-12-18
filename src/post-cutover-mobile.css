@@ -1,0 +1,135 @@
+/* Preserve comfortable touch targets when the compact desktop presentation is used on a phone. */
+@media (max-width: 700px), (pointer: coarse) {
+  .post-cutover-app .brand {
+    min-height: 44px;
+  }
+
+  .post-cutover-app .legacy-help-banner > a {
+    min-height: 44px;
+    padding-block: 8px;
+  }
+
+  .post-cutover-app .post-legacy-footnote a {
+    min-height: 44px;
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+
+  .post-cutover-app .post-staking > .route-tabs button {
+    min-height: 46px;
+  }
+
+  .post-cutover-app .post-staking .staking-card > .button:not(.full-width) {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .post-cutover-app .post-stream-status button {
+    min-height: 44px;
+    padding: 8px 0 8px 8px;
+    font-size: 12px;
+  }
+
+  .post-cutover-app .post-staking .staking-card .xi-input select,
+  .post-cutover-app .post-withdraw select,
+  .dialog .legacy-filter input,
+  .dialog .legacy-filter select,
+  .dialog .sweep-extra-token input,
+  .dialog .sweep-slippage select {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .post-cutover-app .post-withdraw .button,
+  .post-cutover-app .post-exit-credit .button,
+  .post-cutover-app .legacy-tool > .button,
+  .post-cutover-app .legacy-next > .button,
+  .post-cutover-app .legacy-connect > .button,
+  .post-cutover-app .post-portfolio-summary .button {
+    min-height: 48px;
+  }
+
+  .post-cutover-app .theme-toggle,
+  .post-cutover-app .post-position-row .icon-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .post-cutover-app .wallet-button {
+    min-height: 44px;
+  }
+
+  .post-cutover-app input,
+  .post-cutover-app select,
+  .dialog input,
+  .dialog select {
+    scroll-margin-block: 110px;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Keep loading content from pulling the footer into the first viewport. */
+  .post-cutover-app .post-staking {
+    min-height: calc(100svh - 68px);
+  }
+
+  /* The connection title already announces the initial read. Keep the longer
+     explanation available to assistive technology without moving the price row. */
+  .post-cutover-app .connection-strip:not(.is-healthy):has(.connection-refresh[disabled]) > .connection-message {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .post-cutover-app .legacy-help-banner {
+    margin-bottom: 18px;
+  }
+
+  .post-cutover-app .legacy-help-banner > div > span {
+    display: none;
+  }
+
+  .post-cutover-app .post-staking .post-heading .eyebrow,
+  .post-cutover-app .post-staking .post-hero-mark {
+    display: none;
+  }
+
+  .post-cutover-app .post-staking .post-heading h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+  }
+
+  .post-cutover-app .post-staking .post-heading h1 br {
+    display: none;
+  }
+
+  .post-cutover-app .post-staking .post-heading h1 > span {
+    margin-left: .2em;
+  }
+
+  .post-cutover-app .post-staking .post-hero-layout {
+    margin-bottom: 20px;
+  }
+
+  .post-cutover-app .mobile-nav {
+    height: calc(66px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .post-cutover-app .mobile-nav a > span {
+    font-size: 10px;
+  }
+
+  .post-cutover-app .site-footer {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}
