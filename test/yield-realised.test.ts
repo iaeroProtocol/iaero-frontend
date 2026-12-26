@@ -97,4 +97,15 @@ describe('actual USDC realisations',()=>{
   const changed=structuredClone(result);changed.receipts[1].kind='swap';Object.assign(changed,realisedTotals(changed.receipts));
   expect(()=>validateRealisedYield(changed)).toThrow();
  });
+ it('caps eth_getLogs chunk size at 10,000 inclusive blocks on cold 7-day scans',async()=>{
+  const f=fixture();
+  const baseBlock=500_000n,headBlock=baseBlock+25_000n;
+  f.ctx.block=headBlock;f.ctx.hash=hash(headBlock);f.ctx.timestamp=now;
+  f.ctx.header=async(at:bigint)=>({number:at,hash:hash(at),timestamp:BigInt(now)-(headBlock-at)*24n});
+  f.state.cursors['8453']={block:headBlock.toString(),hash:hash(headBlock),timestamp:now,fromBlock:'1',providers:1,complete:true,gauges:[]};
+  const result=await collectRealisedYield(f.ctx,f.state,undefined,now*1000);
+  expect(result.status).toBe('complete');
+  expect(f.ranges.length).toBeGreaterThanOrEqual(3);
+  expect(f.ranges.every(r=>r.to-r.from+1n<=10000n)).toBe(true);
+ });
 });

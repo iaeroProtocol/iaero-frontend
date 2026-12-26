@@ -40,8 +40,8 @@ async function eventLogs(ctx:RealisationContext,from:bigint,to:bigint,budget={re
  let results:any[][];
  try{results=await Promise.all(ctx.clients.map(client=>client.request({method:'eth_getLogs',params:[{address:config.converters.map(c=>c.address),fromBlock:toHex(from),toBlock:toHex(to),topics:[topics]}]} as any))) as any[][];}
  catch(error){
-  const text=String((error as any)?.shortMessage??'')+' '+String((error as any)?.details??'');
-  if(to>from&&/block range|range.*large|limited.*blocks|maximum.*range|query.*more|too many results|exceeds.*range/i.test(text)){
+  const text=String((error as any)?.shortMessage??'')+' '+String((error as any)?.details??'')+' '+String((error as any)?.message??'');
+  if(to>from&&/block range|block limit|range.*(large|limit|exceed)|limited.*blocks|eth_getLogs.*limited|maximum.*range|query.*more|too many results|exceeds.*range|10,?000|ranges? over \d+ blocks/i.test(text)){
    const mid=(from+to)/2n;return [...await eventLogs(ctx,from,mid,budget),...await eventLogs(ctx,mid+1n,to,budget)];
   }
   throw Error('yield_realised_logs_unavailable');
@@ -91,10 +91,11 @@ export async function collectRealisedYield(ctx:RealisationContext,state:YieldLed
    if(receipt.status!=='success'||receipt.blockNumber!==at||!same(receipt.transactionHash,hash)||!same(receipt.blockHash,header.hash))throw Error('yield_realised_receipt_invalid');
    const output={receipt,timestamp:Number(header.timestamp)};checkedReceipts.set(hash,output);return output;
   }
+  const maxChunk=BigInt(Math.max(1,Math.min(config.maxLogBlocks,10000)));
   let iterations=0;
   while(from<=ctx.block){
-   if(++iterations>128)throw Error('yield_realised_scan_budget');
-   const to=from+BigInt(config.maxLogBlocks)-1n<ctx.block?from+BigInt(config.maxLogBlocks)-1n:ctx.block;
+   if(++iterations>400)throw Error('yield_realised_scan_budget');
+   const to=from+maxChunk-1n<ctx.block?from+maxChunk-1n:ctx.block;
    const logs=await eventLogs(ctx,from,to);
    for(const log of logs){
     if(log.removed)throw Error('yield_realised_removed_log');

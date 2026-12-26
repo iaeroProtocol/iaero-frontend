@@ -45,7 +45,7 @@ describe('Ink yield coverage',()=>{
   for(const urls of [[],['https://ink-mainnet.g.alchemy.com/v2/explicit-test-sentinel']])expect(parseRpcSources(JSON.stringify({'8453':[base],'57073':urls}))[57073]).toEqual(urls);
  });
  it('configures Ink like the other leaf chains, from position creation, with canonical USDC and the leaf vault as recipient',()=>{
-  expect(ink).toMatchObject({name:'Ink',chainId:57073,historyFromBlock:'59133558',logChunkBlocks:100000,explorer:'https://explorer.inkonchain.com',usdc:'0x2D270e6886d130D724215A266106e6832161EAEd'});
+  expect(ink).toMatchObject({name:'Ink',chainId:57073,historyFromBlock:'59133558',logChunkBlocks:10000,explorer:'https://explorer.inkonchain.com',usdc:'0x2D270e6886d130D724215A266106e6832161EAEd'});
   expect(ink.seedGauges).toEqual(['0x32132364cf59419fb50683d58B3A0d8456A0BB58','0xB26b4c3d774294770c7A5D137bc27f72a95b5DE6']);
   expect(ink.approvedRecipients.map(a=>a.toLowerCase())).toEqual(policy.chains.find(c=>c.key==='optimism')!.approvedRecipients.map(a=>a.toLowerCase()));
   expect(ink.approvedRecipients.map(a=>a.toLowerCase())).toContain(vault.toLowerCase());

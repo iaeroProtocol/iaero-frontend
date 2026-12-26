@@ -106,7 +106,8 @@ describe('Elysium (99901) yield coverage',()=>{
  });
 
  it('configures Elysium with HYPE native coin, non-ETH nativeWrapped hub, canonical USDC and zero Base-WETH aliases',()=>{
-  expect(elysium).toMatchObject({name:'Elysium',chainId:99901,nativeSymbol:'HYPE',historyFromBlock:'1944917',logChunkBlocks:1000000,explorer:'https://elysium.kinetiq.xyz',usdc:'0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65'});
+  expect(elysium).toMatchObject({name:'Elysium',chainId:99901,nativeSymbol:'HYPE',historyFromBlock:'1944917',logChunkBlocks:10000,explorer:'https://elysium.kinetiq.xyz',usdc:'0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65'});
+  expect(policy.chains.every(c=>c.logChunkBlocks<=10000)).toBe(true);
   expect(elysium.approvedRecipients.map(a=>a.toLowerCase())).toEqual(policy.chains.find(c=>c.key==='ink')!.approvedRecipients.map(a=>a.toLowerCase()));
   expect(elysium.approvedRecipients.map(a=>a.toLowerCase())).toContain(vault.toLowerCase());
   // Strict EIP-55 checksum check on every Elysium address in config.

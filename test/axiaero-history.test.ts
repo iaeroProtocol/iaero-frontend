@@ -114,3 +114,106 @@ describe('deployed history route',()=>{
   expect(chain.calls.every(c=>['eth_chainId','eth_blockNumber','eth_getBlockByNumber','eth_getLogs','eth_getTransactionReceipt','eth_call'].includes(c.method))).toBe(true);
  },20000);
 });
+
+describe('aXiAERO wide-range history (> 10,000 blocks)',()=>{
+ const wideTo=DEPLOY+25_000n;
+ const wideQuery=()=>parseHistoryQuery(new URLSearchParams({account:ACCOUNT,from:DEPLOY.toString(),to:wideTo.toString()}));
+ const wideHistory=():Tx[]=>[
+  wrapTx(DEPLOY+10n,ACCOUNT,ACCOUNT,100n*E,100n*E),
+  wrapTx(DEPLOY+8_000n,PAYER,ACCOUNT,50n*E+E/2n,50n*E,5n*USDC),
+  moveTx(DEPLOY+15_000n,POOL,ACCOUNT,10n*E),
+  moveTx(DEPLOY+18_000n,ACCOUNT,POOL,20n*E),
+  redeemTx(DEPLOY+24_000n,ACCOUNT,PAYER,40n*E,41n*E,3n*USDC/10n),
+  wrapTx(DEPLOY+24_500n,PAYER,PAYER,7n*E,7n*E,USDC)
+ ];
+ function withAssetTransfers(txs:Tx[],opts:{pageSize?:number;head?:bigint;override?:(req:any,res:any)=>any}={}):ReturnType<typeof fakeChain>{
+  const chain=fakeChain(txs,{head:opts.head??wideTo+10n,maxRange:10_000n});
+  const baseRpc=chain.rpc;
+  const pageSize=opts.pageSize??1000;
+  const padded=(a:string)=>'0x'+'0'.repeat(24)+a.slice(2).toLowerCase();
+  const transferTopic='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+  const rpc=async(method:string,params:readonly any[])=>{
+   if(method==='alchemy_getAssetTransfers'){
+    chain.calls.push({method,params});
+    const req=params[0],from=BigInt(req.fromBlock),to=BigInt(req.toBlock);
+    expect(req.contractAddresses).toEqual([VAULT]);
+    expect(req.category).toEqual(['erc20']);
+    expect(req.excludeZeroValue).toBe(false);
+    // Query fakeChain in 10k slices internally without adding to public calls.
+    const rows:{blockNum:string;hash:string}[]=[];
+    const topicFilter=req.fromAddress?[transferTopic,padded(req.fromAddress)]:[transferTopic,null,padded(req.toAddress)];
+    for(let a=from;a<=to;a+=10_000n){
+     const b=a+9_999n<to?a+9_999n:to;
+     const slice=await fakeChain(txs,{head:opts.head??wideTo+10n}).rpc('eth_getLogs',[{address:VAULT,fromBlock:'0x'+a.toString(16),toBlock:'0x'+b.toString(16),topics:topicFilter}]);
+     for(const l of slice)rows.push({blockNum:l.blockNumber,hash:l.transactionHash});
+    }
+    const start=req.pageKey?Number(req.pageKey):0;
+    const chunk=rows.slice(start,start+pageSize);
+    const next=start+pageSize<rows.length?String(start+pageSize):undefined;
+    const res={transfers:chunk,...(next?{pageKey:next}:{})};
+    return opts.override?opts.override(req,res):res;
+   }
+   return baseRpc(method,params);
+  };
+  return {...chain,rpc};
+ }
+
+ it('uses alchemy_getAssetTransfers + canonical receipts + 1,000-block canonical tail without sending eth_getLogs over >10,000 blocks',async()=>{
+  const chain=withAssetTransfers(wideHistory(),{pageSize:2});
+  const report=await readAxiaeroHistory(chain.rpc,wideQuery());
+  expect(report.events.map(e=>[e.kind,e.shares,e.receipts,e.usdc,e.counterparty])).toEqual([
+   ['wrap',(100n*E).toString(),(100n*E).toString(),'0',ACCOUNT],
+   ['wrap',(50n*E).toString(),(50n*E+E/2n).toString(),(5n*USDC).toString(),PAYER],
+   ['transferIn',(10n*E).toString(),(102n*E/10n).toString(),(USDC/10n).toString(),POOL],
+   ['transferOut',(20n*E).toString(),'0','0',POOL],
+   ['redeem',(40n*E).toString(),(41n*E).toString(),(3n*USDC/10n).toString(),PAYER]
+  ]);
+  const getLogsCalls=chain.calls.filter(c=>c.method==='eth_getLogs');
+  expect(getLogsCalls).toHaveLength(2);
+  expect(getLogsCalls.every(c=>{const f=(c.params as any)[0];return BigInt(f.toBlock)-BigInt(f.fromBlock)+1n<=1_000n;})).toBe(true);
+  expect(chain.calls.filter(c=>c.method==='alchemy_getAssetTransfers').length).toBeGreaterThanOrEqual(3);
+  // Receipt cache prevents re-fetching wrap/redeem receipts in resolveMove: exactly 5 unique txs fetched once.
+  expect(chain.calls.filter(c=>c.method==='eth_getTransactionReceipt')).toHaveLength(5);
+ });
+
+ it('catches a brand-new tip wrap via the canonical 1,000-block eth_getLogs tail even if alchemy_getAssetTransfers lags',async()=>{
+  const txs=[...wideHistory(),wrapTx(wideTo,ACCOUNT,ACCOUNT,25n*E,25n*E)];
+  // Simulate Alchemy transfer indexer lagging behind the tip (omitting wideTo).
+  const chain=withAssetTransfers(txs,{override:(_req,res)=>({transfers:res.transfers.filter((t:any)=>BigInt(t.blockNum)<wideTo),...(res.pageKey?{pageKey:res.pageKey}:{})})});
+  const report=await readAxiaeroHistory(chain.rpc,wideQuery());
+  expect(report.events).toHaveLength(6);
+  expect(report.events.at(-1)).toMatchObject({kind:'wrap',block:wideTo.toString(),shares:(25n*E).toString()});
+ });
+
+ it('fails closed on spoofed transfer index entries, reverted receipts, or cycling pageKeys',async()=>{
+  const spoof=withAssetTransfers(wideHistory(),{override:(_req,res)=>({transfers:[...res.transfers,{blockNum:'0x'+(DEPLOY+24_500n).toString(16),hash:'0x'+'e'.repeat(56)+'00000006'}]})});
+  await expect(readAxiaeroHistory(spoof.rpc,wideQuery())).rejects.toMatchObject({status:502});
+
+  const cycle=withAssetTransfers(wideHistory(),{override:(_req,res)=>({...res,pageKey:'loop'})});
+  await expect(readAxiaeroHistory(cycle.rpc,wideQuery())).rejects.toMatchObject({status:502});
+
+  const revertedTxs=wideHistory();revertedTxs[0].status='0x0';
+  const reverted=withAssetTransfers(revertedTxs);
+  await expect(readAxiaeroHistory(reverted.rpc,wideQuery())).rejects.toMatchObject({status:502});
+
+  const capped=withAssetTransfers(wideHistory(),{pageSize:1});
+  await expect(readAxiaeroHistory(capped.rpc,wideQuery(),{maxLogRequests:2,maxEvents:400})).rejects.toMatchObject({status:503,capExceeded:true});
+ });
+
+ it('falls back to eth_getLogs only when alchemy_getAssetTransfers is unsupported, never on transient Alchemy errors',async()=>{
+  // Non-Alchemy RPC (fakeChain throws "unexpected alchemy_getAssetTransfers"): falls back cleanly to eth_getLogs bisection.
+  const nonAlchemy=fakeChain(wideHistory(),{head:wideTo+10n,maxRange:10_000n});
+  const report=await readAxiaeroHistory(nonAlchemy.rpc,wideQuery());
+  expect(report.events).toHaveLength(5);
+  expect(nonAlchemy.calls.some(c=>c.method==='eth_getLogs')).toBe(true);
+
+  // Transient Alchemy outage: propagates error without ever blasting Alchemy with >10k eth_getLogs.
+  const baseChain=fakeChain(wideHistory(),{head:wideTo+10n,maxRange:10_000n});
+  const transientRpc=async(method:string,params:readonly any[])=>{
+   if(method==='alchemy_getAssetTransfers'){baseChain.calls.push({method,params});throw Error('HTTP 503 Service Unavailable');}
+   return baseChain.rpc(method,params);
+  };
+  await expect(readAxiaeroHistory(transientRpc,wideQuery())).rejects.toThrow('HTTP 503');
+  expect(baseChain.calls.some(c=>c.method==='eth_getLogs')).toBe(false);
+ });
+});

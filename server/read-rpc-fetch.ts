@@ -3,7 +3,7 @@
 // simulations; reverted contract calls and authentication errors are unchanged.
 type State={tail:Promise<void>;nextAt:number};
 const shared=new Map<string,State>();
-const methods=new Set(['eth_chainId','eth_blockNumber','eth_getBlockByNumber','eth_getBlockByHash','eth_getCode','eth_getBalance','eth_getStorageAt','eth_getTransactionCount','eth_getTransactionReceipt','eth_getTransactionByHash','eth_call','eth_simulateV1','eth_estimateGas','eth_gasPrice','eth_maxPriorityFeePerGas','eth_feeHistory','eth_getLogs','eth_getProof','eth_getAccountInfo','net_version']);
+const methods=new Set(['eth_chainId','eth_blockNumber','eth_getBlockByNumber','eth_getBlockByHash','eth_getCode','eth_getBalance','eth_getStorageAt','eth_getTransactionCount','eth_getTransactionReceipt','eth_getTransactionByHash','eth_call','eth_simulateV1','eth_estimateGas','eth_gasPrice','eth_maxPriorityFeePerGas','eth_feeHistory','eth_getLogs','eth_getProof','eth_getAccountInfo','alchemy_getAssetTransfers','net_version']);
 // [VERIFIED: https://www.alchemy.com/docs/reference/compute-unit-costs and
 // https://www.alchemy.com/docs/reference/throughput, 2026-10-28]
 // App opt-in: by default 100 CU/s sustained with a 400-CU initial burst. A
@@ -11,7 +11,7 @@ const methods=new Set(['eth_chainId','eth_blockNumber','eth_getBlockByNumber','e
 // interactive lane beside this default background lane). Other callers keep
 // their existing pacing. Only numeric virtual-time debt is shared.
 export const MAX_RETRY_AFTER_MS=10000;
-export const alchemyUnits:Record<string,number>={eth_chainId:5,net_version:5,eth_blockNumber:10,eth_getCode:20,eth_getBalance:20,eth_getStorageAt:20,eth_getBlockByNumber:20,eth_getBlockByHash:20,eth_getTransactionCount:20,eth_getTransactionReceipt:20,eth_getTransactionByHash:20,eth_getProof:20,eth_estimateGas:20,eth_gasPrice:20,eth_maxPriorityFeePerGas:10,eth_feeHistory:10,eth_call:26,eth_simulateV1:40,eth_getLogs:60,eth_getAccountInfo:60};
+export const alchemyUnits:Record<string,number>={eth_chainId:5,net_version:5,eth_blockNumber:10,eth_getCode:20,eth_getBalance:20,eth_getStorageAt:20,eth_getBlockByNumber:20,eth_getBlockByHash:20,eth_getTransactionCount:20,eth_getTransactionReceipt:20,eth_getTransactionByHash:20,eth_getProof:20,eth_estimateGas:20,eth_gasPrice:20,eth_maxPriorityFeePerGas:10,eth_feeHistory:10,eth_call:26,eth_simulateV1:40,eth_getLogs:60,eth_getAccountInfo:60,alchemy_getAssetTransfers:120};
 // Alchemy CU of one JSON-RPC call (unknown methods are charged as eth_getLogs; eth_simulateV1 scales with inner calls).
 export const readCallUnits=(callOrMethod:unknown)=>{
  if(callOrMethod&&typeof callOrMethod==='object'&&'method' in callOrMethod){

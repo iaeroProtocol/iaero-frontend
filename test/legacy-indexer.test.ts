@@ -12,3 +12,15 @@ describe('complete funded-history census',()=>{
 });
 
 it('continues a previously corroborated census with one observer without erasing funded pairs',async()=>{const prior=previous();prior.targets.staking.pairs=[{token:config.targets[0].address,epoch:'604800'}];const original=JSON.stringify(prior);const one={getChainId:async()=>8453,getBlock:async({blockNumber}:any)=>({number:blockNumber??head,hash,timestamp:BigInt(Math.floor(Date.now()/1000))}),getCode:async()=>('0x' as const),request:async()=>[]};const out=await indexLegacy(['https://base-mainnet.g.alchemy.com/v2/test-read-key'],prior,120,{clients:[one]});expect(out.providers).toBe(1);expect(out.readCoverage?.independentlyVerified).toBe(false);expect(out.targets.staking.pairs).toEqual(prior.targets.staking.pairs);expect(out.complete).toBe(true);expect(JSON.stringify(prior)).toBe(original);});
+
+it('clamps cached cursor span above 10,000 blocks to 10,000 inclusive blocks',async()=>{
+ const prior=previous();
+ prior.targets.staking.span=1000000;
+ const spans:bigint[]=[];
+ const one={getChainId:async()=>8453,getBlock:async({blockNumber}:any)=>({number:blockNumber??head,hash,timestamp:BigInt(Math.floor(Date.now()/1000))}),getCode:async()=>('0x' as const),request:async(r:any)=>{const f=r.params[0];spans.push(BigInt(f.toBlock)-BigInt(f.fromBlock)+1n);return [];}};
+ const out=await indexLegacy(['https://base-mainnet.g.alchemy.com/v2/test-read-key'],prior,120,{clients:[one]});
+ expect(out.complete).toBe(true);
+ expect(out.targets.staking.span).toBeLessThanOrEqual(10000);
+ expect(spans.length).toBeGreaterThanOrEqual(6);
+ expect(spans.every(s=>s<=10000n)).toBe(true);
+});

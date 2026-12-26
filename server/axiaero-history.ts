@@ -25,6 +25,16 @@ export type HistoryQuery={account:Hex;from:bigint;to:bigint;after?:Hex};
 // site always asks up to its current position frame's block, seconds to
 // minutes old; 43,200 blocks is 2.4 h at Base's 200 ms blocks (24 h at 2 s).
 export const MAX_HISTORY_LAG_BLOCKS=43200n;
+// Alchemy PAYG caps eth_getLogs at 10,000 inclusive blocks (Feb 1, 2027).
+// Ranges within this bound use eth_getLogs directly; wider ranges discover
+// candidate transactions via alchemy_getAssetTransfers and extract canonical
+// Transfer logs from eth_getTransactionReceipt, falling back to eth_getLogs
+// only when the provider does not implement alchemy_getAssetTransfers.
+export const MAX_LOG_BLOCK_RANGE=10000n;
+// Canonical eth_getLogs tail merged on top of alchemy_getAssetTransfers so a
+// brand-new wrap/redeem at the tip is never missed if Alchemy's transfer index
+// lags eth_blockNumber by a few blocks (~3.3 min of Base 200 ms blocks).
+export const RECENT_TAIL_BLOCKS=1000n;
 export type HistoryEventJson={kind:'wrap'|'redeem'|'transferIn'|'transferOut';block:string;logIndex:number;transaction:Hex;shares:string;receipts:string;usdc:string;counterparty:Hex};
 export type HistoryReport={version:1;chainId:8453;vault:Hex;account:Hex;fromBlock:string;toBlock:string;toBlockHash:Hex;toTimestamp:number;events:HistoryEventJson[]};
 export type HistoryRpc=(method:string,params:readonly unknown[])=>Promise<any>;
@@ -47,7 +57,13 @@ export function parseHistoryQuery(params:URLSearchParams):HistoryQuery{
 
 const rangeError=(error:unknown)=>{
  const e=error as any,text=[e?.shortMessage,e?.details,e?.message,e?.cause?.message].filter(v=>typeof v==='string').join(' ');
- return /block range|range.*(large|limit|exceed)|limited.*blocks|maximum.*(range|block)|query.*(more|returned)|too many (results|logs)|exceed.*range|response size|10000 results|limit.*exceeded|ranges? over \d+ blocks/i.test(text);
+ return /block range|block limit|range.*(large|limit|exceed)|limited.*blocks|eth_getLogs.*limited|maximum.*(range|block)|query.*(more|returned)|too many (results|logs)|exceed.*range|response size|10,?000|limit.*exceeded|ranges? over \d+ blocks/i.test(text);
+};
+const unsupportedTransferMethodError=(error:unknown)=>{
+ const e=error as any,codes=[e?.code,e?.cause?.code].filter(v=>typeof v==='number');
+ if(codes.some(c=>c===-32601||c===-32600||c===-32004))return true;
+ const text=[e?.shortMessage,e?.details,e?.message,e?.cause?.message].filter(v=>typeof v==='string').join(' ');
+ return /method.*not (found|supported|available|exist)|unsupported.*method|unexpected alchemy_getAssetTransfers|unknown method|invalid method/i.test(text);
 };
 const topicAddress=(topic:unknown)=>{if(typeof topic!=='string'||!/^0x0{24}[\da-f]{40}$/i.test(topic))throw new HistoryRequestError(502,'The aXiAERO history could not be verified.');return ('0x'+topic.slice(26)).toLowerCase() as Hex;};
 const padded=(address:string)=>'0x'+'0'.repeat(24)+address.slice(2).toLowerCase();
@@ -66,6 +82,8 @@ export async function readAxiaeroHistory(rpc:HistoryRpc,query:HistoryQuery,limit
  };
  const end=await header(query.to);
  if(query.after&&(await header(query.from-1n)).hash!==query.after)throw new HistoryRequestError(409,'The aXiAERO history changed. Read it again.');
+ const receipts=new Map<string,Promise<any>>();
+ const receiptFor=(tx:string)=>{let value=receipts.get(tx);if(!value){value=rpc('eth_getTransactionReceipt',[tx]);receipts.set(tx,value);}return value;};
  let requests=0;
  const scan=async(topics:(string|null)[],from:bigint,to:bigint):Promise<any[]>=>{
   if(++requests>limits.maxLogRequests)throw new HistoryRequestError(503,'The aXiAERO history is too large to read now.',true);
@@ -78,7 +96,64 @@ export async function readAxiaeroHistory(rpc:HistoryRpc,query:HistoryQuery,limit
   if(!Array.isArray(rows))throw invalid();
   return rows;
  };
- const account=query.account,logs=[...await scan([TOPIC.transfer,padded(account)],query.from,query.to),...await scan([TOPIC.transfer,null,padded(account)],query.from,query.to)];
+ const account=query.account,paddedAccount=padded(account);
+ const scanViaAssetTransfers=async():Promise<any[]>=>{
+  const txBlocks=new Map<string,bigint>();
+  for(const direction of [{fromAddress:account},{toAddress:account}]){
+   let pageKey:string|undefined;
+   const seenPages=new Set<string>();
+   for(;;){
+    if(++requests>limits.maxLogRequests)throw new HistoryRequestError(503,'The aXiAERO history is too large to read now.',true);
+    const reply=await rpc('alchemy_getAssetTransfers',[{fromBlock:toHex(query.from),toBlock:toHex(query.to),contractAddresses:[config.vault],category:['erc20'],excludeZeroValue:false,order:'asc',maxCount:'0x3e8',...direction,...(pageKey?{pageKey}:{})}]);
+    if(!reply||typeof reply!=='object'||!Array.isArray((reply as any).transfers))throw invalid();
+    for(const item of (reply as any).transfers){
+     if(!item||!hash(item.hash)||typeof item.blockNum!=='string'||!/^0x[\da-f]+$/i.test(item.blockNum))throw invalid();
+     const block=BigInt(item.blockNum);
+     if(block<query.from||block>query.to)throw invalid();
+     const txHash=item.hash.toLowerCase();
+     const prior=txBlocks.get(txHash);
+     if(prior!==undefined&&prior!==block)throw invalid();
+     txBlocks.set(txHash,block);
+     if(txBlocks.size>limits.maxEvents)throw new HistoryRequestError(503,'The aXiAERO history is too large to read now.',true);
+    }
+    const next=(reply as any).pageKey;
+    if(next===undefined||next===null||next==='')break;
+    if(typeof next!=='string'||seenPages.has(next))throw invalid();
+    seenPages.add(next);
+    pageKey=next;
+   }
+  }
+  const entries=[...txBlocks.entries()],found:any[]=[];
+  for(let i=0;i<entries.length;i+=8){
+   const batch=await Promise.all(entries.slice(i,i+8).map(async([txHash,expectedBlock])=>{
+    const receipt=await receiptFor(txHash);
+    if(!receipt||BigInt(receipt.status)!==1n||!same(receipt.transactionHash,txHash)||!hash(receipt.blockHash)||BigInt(receipt.blockNumber)!==expectedBlock||!Array.isArray(receipt.logs))throw invalid();
+    const matched=receipt.logs.filter((l:any)=>l&&l.removed!==true&&same(l.address,vault)&&Array.isArray(l.topics)&&l.topics.length===3&&same(l.topics[0],TOPIC.transfer)&&(same(l.topics[1],paddedAccount)||same(l.topics[2],paddedAccount)))
+     .map((l:any)=>({...l,blockNumber:l.blockNumber??receipt.blockNumber,blockHash:l.blockHash??receipt.blockHash,transactionHash:l.transactionHash??receipt.transactionHash}));
+    if(!matched.length)throw invalid();
+    return matched;
+   }));
+   for(const rows of batch)found.push(...rows);
+  }
+  return found;
+ };
+ let logs:any[];
+ if(query.to-query.from+1n>MAX_LOG_BLOCK_RANGE){
+  let transferLogs:any[]|undefined;
+  try{transferLogs=await scanViaAssetTransfers();}
+  catch(error){
+   if(error instanceof HistoryRequestError||!unsupportedTransferMethodError(error))throw error;
+  }
+  if(transferLogs!==undefined){
+   const tailFrom=query.to-RECENT_TAIL_BLOCKS+1n>query.from?query.to-RECENT_TAIL_BLOCKS+1n:query.from;
+   logs=[...transferLogs,...await scan([TOPIC.transfer,paddedAccount],tailFrom,query.to),...await scan([TOPIC.transfer,null,paddedAccount],tailFrom,query.to)];
+  }else{
+   requests=0;
+   logs=[...await scan([TOPIC.transfer,paddedAccount],query.from,query.to),...await scan([TOPIC.transfer,null,paddedAccount],query.from,query.to)];
+  }
+ }else{
+  logs=[...await scan([TOPIC.transfer,paddedAccount],query.from,query.to),...await scan([TOPIC.transfer,null,paddedAccount],query.from,query.to)];
+ }
  // The requested tip changed during the read: retry the same range, no full re-read.
  if((await header(query.to)).hash!==end.hash)throw new HistoryRequestError(425,'The requested block changed during the read. Retry shortly.');
  const unique=new Map<string,any>();
@@ -87,7 +162,7 @@ export async function readAxiaeroHistory(rpc:HistoryRpc,query:HistoryQuery,limit
   const block=BigInt(log.blockNumber),index=Number(BigInt(log.logIndex));
   if(block<query.from||block>query.to||!Number.isSafeInteger(index))throw invalid();
   const key=log.transactionHash.toLowerCase()+':'+index,previous=unique.get(key);
-  if(previous&&(previous.data!==log.data||previous.topics.join()!==log.topics.join()))throw invalid();
+  if(previous&&(previous.data.toLowerCase()!==log.data.toLowerCase()||previous.topics.join().toLowerCase()!==log.topics.join().toLowerCase()))throw invalid();
   unique.set(key,{...log,block,index});
  }
  const ordered=[...unique.values()].sort((a,b)=>a.block===b.block?a.index-b.index:a.block<b.block?-1:1);
@@ -100,8 +175,6 @@ export async function readAxiaeroHistory(rpc:HistoryRpc,query:HistoryQuery,limit
   if(kind==='wrap'&&to!==account||kind==='redeem'&&from!==account)throw invalid();
   return [{log,kind,from,to,shares}] as const;
  });
- const receipts=new Map<string,Promise<any>>();
- const receiptFor=(tx:string)=>{let value=receipts.get(tx);if(!value){value=rpc('eth_getTransactionReceipt',[tx]);receipts.set(tx,value);}return value;};
  const events:HistoryEventJson[]=[];
  const resolveMove=async({log,kind,from,to,shares}:(typeof moves)[number]):Promise<HistoryEventJson>=>{
   const base={block:log.block.toString(),logIndex:log.index,transaction:log.transactionHash.toLowerCase() as Hex,shares:shares.toString()};

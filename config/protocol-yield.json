@@ -74,7 +74,7 @@
       "seedGauges": [
         "0xe033F4Bd3D7Ccf537A2F954eCDC8eB1218e3B7a6"
       ],
-      "logChunkBlocks": 50000,
+      "logChunkBlocks": 10000,
       "usdc": null,
       "explorer": "https://explorer.robinhood.com",
       "approvedRecipients": [
@@ -95,7 +95,7 @@
         "0xB78E6CfC4c09304a21886701f32067E1630c30f0",
         "0xFC2799094fF8D06793CE9c5De474DC0B0DbeE6c3"
       ],
-      "logChunkBlocks": 100000,
+      "logChunkBlocks": 10000,
       "usdc": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
       "explorer": "https://arbiscan.io",
       "approvedRecipients": [
@@ -113,7 +113,7 @@
         "0x12e5947836a84125e4869cbb462d1b9a4627d249",
         "0x9be126ecbf42abd2444c3bfbad1ac6ed78b37c05"
       ],
-      "logChunkBlocks": 100000,
+      "logChunkBlocks": 10000,
       "usdc": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
       "explorer": "https://optimistic.etherscan.io",
       "approvedRecipients": [
@@ -131,7 +131,7 @@
         "0x32132364cf59419fb50683d58B3A0d8456A0BB58",
         "0xB26b4c3d774294770c7A5D137bc27f72a95b5DE6"
       ],
-      "logChunkBlocks": 100000,
+      "logChunkBlocks": 10000,
       "usdc": "0x2D270e6886d130D724215A266106e6832161EAEd",
       "explorer": "https://explorer.inkonchain.com",
       "approvedRecipients": [
@@ -147,7 +147,7 @@
       "nativeSymbol": "HYPE",
       "historyFromBlock": "1944917",
       "seedGauges": [],
-      "logChunkBlocks": 1000000,
+      "logChunkBlocks": 10000,
       "usdc": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
       "explorer": "https://elysium.kinetiq.xyz",
       "approvedRecipients": [

@@ -136,7 +136,7 @@ async function logs(ctx:Context,from:bigint,to:bigint,budget={remaining:64}):Pro
   const filter={fromBlock:toHex(from),toBlock:toHex(to),topics:[topics,toHex(BigInt(policy.positionId),{size:32})]};
   let results:any[];
   try{results=await Promise.all(ctx.clients.map(c=>c.request({method:'eth_getLogs',params:[filter]} as any)));}
-  catch(error){const text=String((error as any)?.shortMessage??'')+' '+String((error as any)?.details??'');if(to>from&&/block range|range.*large|limited.*blocks|maximum.*range|query.*more|too many results|exceeds.*range/i.test(text)){const mid=(from+to)/2n;return [...await logs(ctx,from,mid,budget),...await logs(ctx,mid+1n,to,budget)];}throw Error('yield_log_read_failed');}
+  catch(error){const text=String((error as any)?.shortMessage??'')+' '+String((error as any)?.details??'')+' '+String((error as any)?.message??'');if(to>from&&/block range|block limit|range.*(large|limit|exceed)|limited.*blocks|eth_getLogs.*limited|maximum.*range|query.*more|too many results|exceeds.*range|10,?000|ranges? over \d+ blocks/i.test(text)){const mid=(from+to)/2n;return [...await logs(ctx,from,mid,budget),...await logs(ctx,mid+1n,to,budget)];}throw Error('yield_log_read_failed');}
   const shape=(rows:any[])=>rows.map(l=>({address:l.address.toLowerCase(),data:l.data,topics:l.topics,blockNumber:l.blockNumber,blockHash:l.blockHash,transactionHash:l.transactionHash,logIndex:l.logIndex})).sort((a,b)=>Number(BigInt(a.blockNumber)-BigInt(b.blockNumber))||Number(BigInt(a.logIndex)-BigInt(b.logIndex)));
   if(results.some(r=>canonical(shape(r))!==canonical(shape(results[0]))))throw Error('yield_log_disagreement');return results[0];
 }
