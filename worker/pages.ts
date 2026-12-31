@@ -61,22 +61,47 @@ export function staticFile(path:string,res:Response,https=false):Response{
  return res;
 }
 export const hasFileExtension=(path:string)=>/\.[^/]*$/.test(path.slice(path.lastIndexOf('/')+1));
-// [AUDIT 2026-11-17 D-M5, owner] The apex serves no copy of the app: a page
-// request on exactly iaero.finance moves permanently to app.iaero.finance with
-// the same path and query (the browser keeps the #route). Only page paths are
-// redirected; /api/* and /assets/* on the apex are unchanged, and no other host
-// (app.iaero.finance, *.pages.dev previews) is ever redirected.
+// Apex (iaero.finance) serves the dedicated "What is iAERO?" landing page at /
+// and /index.html; www.iaero.finance canonicalizes to https://iaero.finance/.
+// App deep links on the apex (e.g. /portfolio, /earn) still 301 to app.iaero.finance
+// with the same path and query. /api/* and /assets/* are never redirected.
 // Not exported: workerd accepts only handlers (functions, objects with fetch) as named exports of the main module.
-const APEX_HOST='iaero.finance',APP_ORIGIN='https://app.iaero.finance';
-export function apexRedirect(request:Request,url:URL):Response|undefined{
- if(url.hostname!==APEX_HOST||request.method!=='GET'&&request.method!=='HEAD'||url.pathname.startsWith('/api/')||url.pathname.startsWith('/assets/'))return undefined;
- if(hasFileExtension(url.pathname)&&!/\.html?$/i.test(url.pathname))return undefined;
- return new Response(null,{status:301,headers:{location:APP_ORIGIN+url.pathname+url.search,'cache-control':'public, max-age=3600','x-content-type-options':'nosniff',...(url.protocol==='https:'?{'strict-transport-security':HSTS_HEADER}:{})}});
+const APEX_HOST='iaero.finance',WWW_APEX_HOST='www.iaero.finance',APEX_ORIGIN='https://iaero.finance',APP_ORIGIN='https://app.iaero.finance';
+const isRootPage=(pathname:string)=>pathname==='/'||pathname==='/index.html';
+const isLandingPath=(pathname:string)=>pathname==='/landing'||pathname==='/landing.html';
+async function fetchLandingAsset(request:Request,url:URL,env:PagesEnv):Promise<Response>{
+ const init:RequestInit={method:request.method,headers:request.headers};
+ const res=await env.ASSETS.fetch(new Request(new URL('/landing.html',url),init));
+ // Cloudflare Pages Pretty URLs redirects /landing.html -> /landing (308);
+ // follow one same-origin asset redirect internally so / serves 200 directly.
+ if(res.status===301||res.status===302||res.status===307||res.status===308){
+  const loc=res.headers.get('location');
+  if(loc){
+   const target=new URL(loc,url);
+   if(target.origin===url.origin){
+    void res.body?.cancel().catch(()=>{});
+    return env.ASSETS.fetch(new Request(target,init));
+   }
+  }
+ }
+ return res;
 }
-function withDocumentSecurity(res:Response,https:boolean):Response{
+export function apexRedirect(request:Request,url:URL):Response|undefined{
+ const apex=url.hostname===APEX_HOST,www=url.hostname===WWW_APEX_HOST;
+ if(!apex&&!www||request.method!=='GET'&&request.method!=='HEAD'||url.pathname.startsWith('/api/')||url.pathname.startsWith('/assets/'))return undefined;
+ if(hasFileExtension(url.pathname)&&!/\.html?$/i.test(url.pathname))return undefined;
+ const headers=(location:string)=>({location,'cache-control':'public, max-age=3600','x-content-type-options':'nosniff',...(url.protocol==='https:'?{'strict-transport-security':HSTS_HEADER}:{})});
+ if(apex&&isRootPage(url.pathname))return undefined;
+ if((apex&&isLandingPath(url.pathname))||(www&&(isRootPage(url.pathname)||isLandingPath(url.pathname)))){
+  return new Response(null,{status:301,headers:headers(APEX_ORIGIN+'/'+url.search)});
+ }
+ return new Response(null,{status:301,headers:headers(APP_ORIGIN+url.pathname+url.search)});
+}
+function withDocumentSecurity(res:Response,https:boolean,cacheControl?:string):Response{
  if(res.status===304||res.status>=300&&res.status<400)return res;
  const headers=new Headers(res.headers);
  headers.delete('access-control-allow-origin');
+ if(cacheControl)headers.set('cache-control',cacheControl);
  applySecurityHeaders(headers,{https});
  return new Response(res.body,{status:res.status,statusText:res.statusText,headers});
 }
@@ -87,6 +112,12 @@ export function createPagesHandler(options:{readApi?:ReturnType<typeof createApp
    const moved=apexRedirect(request,url);if(moved)return moved;
    if(url.pathname.endsWith('.map')||url.pathname.includes('/.'))return notFound(https);
    if(url.pathname.startsWith('/assets/'))return hashedAsset(await env.ASSETS.fetch(request),https);
+   if(url.hostname===APEX_HOST&&isRootPage(url.pathname)&&(request.method==='GET'||request.method==='HEAD')){
+    return withDocumentSecurity(await fetchLandingAsset(request,url,env),https,'no-cache');
+   }
+   if(isLandingPath(url.pathname)&&(request.method==='GET'||request.method==='HEAD')){
+    return withDocumentSecurity(await fetchLandingAsset(request,url,env),https,'no-cache');
+   }
    if(hasFileExtension(url.pathname)){
     const reply=staticFile(url.pathname,await env.ASSETS.fetch(request),https);
     return /\.html?$/i.test(url.pathname)?withDocumentSecurity(reply,https):reply;
