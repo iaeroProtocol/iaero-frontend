@@ -78,6 +78,7 @@ button:disabled{cursor:default}
 .footer-preview{font-size:.8125rem;line-height:1.8;max-width:none}
 .toast{max-width:calc(100vw - 32px);gap:12px}
 .toast p{font-size:.9375rem;line-height:1.6}
+@media(max-width:1220px){.home-header-link{display:none}}
 @media(max-width:1000px) and (min-width:701px){
   .header-inner{gap:16px}.desktop-nav{gap:16px}.header-actions{gap:10px}.docs-link{display:none}
   .protocol-stats>div{padding:22px 18px}.protocol-stats strong{font-size:1.75rem}

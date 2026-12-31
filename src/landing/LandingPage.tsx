@@ -110,6 +110,12 @@ export function LandingPage() {
   const [stats, setStats] = useState<LandingStats>(EMPTY_STATS);
 
   useEffect(() => {
+    if (window.location.search === '?from=app') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    }
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 10000);
     fetchLandingStats(controller.signal)
